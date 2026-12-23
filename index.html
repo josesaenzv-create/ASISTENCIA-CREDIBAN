@@ -64,7 +64,138 @@
     .bar-anim-6 { animation: barGlow 2.6s infinite ease-in-out 0.6s; }
 
     .app-shell-mobile { max-width: 480px; margin: 0 auto; }
-    .app-shell-pc { max-width: 1280px; margin: 0 auto; }
+    .app-shell-pc {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding-bottom: 2.5rem;
+    }
+
+    /* ========================================================================
+       MODO PC EJECUTIVO (Mejora visual integral para monitores de escritorio)
+       ======================================================================== */
+    .app-shell-pc header.glass-header {
+      border-bottom-left-radius: 1.25rem;
+      border-bottom-right-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 12px 28px -8px rgba(15, 41, 30, 0.28);
+    }
+    .app-shell-pc header.glass-header > div:first-child {
+      padding: 0.65rem 1.5rem;
+    }
+    .app-shell-pc header.glass-header > div:nth-child(2) {
+      padding: 0.45rem 1.5rem;
+      font-size: 12px;
+    }
+    .app-shell-pc header.glass-header nav {
+      padding: 0.5rem 1.5rem;
+      gap: 0.5rem;
+    }
+    .app-shell-pc header.glass-header nav button {
+      padding-top: 0.55rem;
+      padding-bottom: 0.55rem;
+      font-size: 12.5px;
+    }
+
+    /* Espaciado ejecutivo en todas las vistas en Modo PC */
+    .app-shell-pc #view_REPORTE,
+    .app-shell-pc #view_RRHH,
+    .app-shell-pc #view_GERENCIA,
+    .app-shell-pc #view_PERMISOS,
+    .app-shell-pc #view_GESTION {
+      padding: 1.25rem 1.5rem;
+    }
+    .app-shell-pc #view_REPORTE > * + * {
+      margin-top: 1rem;
+    }
+
+    /* Vista Asistencia en Modo PC: layout ejecutivo 2 columnas */
+    .app-shell-pc #view_MARCAR {
+      padding: 1.25rem 1.5rem;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+      align-items: start;
+    }
+    .app-shell-pc #view_MARCAR.hidden {
+      display: none !important;
+    }
+    .app-shell-pc #view_MARCAR > * {
+      margin-top: 0 !important;
+    }
+    .app-shell-pc #view_MARCAR > div:first-child {
+      grid-column: 1 / -1;
+    }
+
+    /* Barra de filtros en Supervisión (4 columnas alineadas en una sola fila en PC) */
+    .app-shell-pc #view_REPORTE .grid.grid-cols-1.sm\:grid-cols-3 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    /* Panel Personal a Cargo en Modo PC: 4 columnas amplias sin scroll apretado */
+    .app-shell-pc #gridPersonalACargoReporte {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      max-height: 480px;
+      gap: 0.75rem;
+      padding-right: 0.35rem;
+    }
+
+    /* Tarjetas de registros en Modo PC: grilla limpia de 2 columnas sin huecos vacíos */
+    .app-shell-pc #contenedorTarjetasReporte {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    .app-shell-pc #contenedorTarjetasReporte > * {
+      margin-top: 0 !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .app-shell-pc #contenedorTarjetasReporte > *:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -6px rgba(15, 41, 30, 0.12);
+      border-color: #86efac;
+    }
+    .app-shell-pc #contenedorTarjetasReporte > div:only-child {
+      grid-column: 1 / -1;
+    }
+
+    /* Tabla de Reportes en Modo PC: cabecera fija + filas cebra + hover limpio */
+    .app-shell-pc #contenedorTablaReporte {
+      max-height: 620px;
+      overflow-y: auto;
+      border-radius: 1rem;
+    }
+    .app-shell-pc #contenedorTablaReporte thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #1B4332;
+      padding: 0.75rem 0.85rem;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+    .app-shell-pc #contenedorTablaReporte tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    .app-shell-pc #contenedorTablaReporte tbody tr:hover {
+      background-color: #ecfdf5;
+    }
+    .app-shell-pc #contenedorTablaReporte tbody td {
+      padding: 0.7rem 0.85rem;
+    }
+
+    /* KPIs con elevación sutil en Modo PC */
+    .app-shell-pc .card-clean {
+      box-shadow: 0 4px 16px -4px rgba(15, 41, 30, 0.08);
+    }
+
+    /* Scrollbars limpios en Modo PC */
+    .app-shell-pc ::-webkit-scrollbar { width: 7px; height: 7px; }
+    .app-shell-pc ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    .app-shell-pc ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .app-shell-pc ::-webkit-scrollbar-thumb:hover { background: #59B447; }
 
     .glass-header { background: linear-gradient(135deg, #0F291E 0%, #1B4332 100%); }
     .card-clean {
@@ -1378,6 +1509,66 @@
         .replace(/\s+/g, " ");
     }
 
+    function coincideIdentidadColaborador(nombreA, nombreB) {
+      const a = normalizarNombreClave(nombreA);
+      const b = normalizarNombreClave(nombreB);
+      if (!a || !b) return false;
+      if (a === b) return true;
+
+      const cleanA = a.replace(/[^A-Z0-9]/g, "");
+      const cleanB = b.replace(/[^A-Z0-9]/g, "");
+      if (cleanA && cleanA === cleanB) return true;
+
+      const partsA = a.split(/[.\s_]+/).filter(Boolean);
+      const partsB = b.split(/[.\s_]+/).filter(Boolean);
+      if (partsA.length >= 2 && partsB.length >= 2 && partsA[0] === partsB[0]) {
+        const apA = partsA.slice(1).join("");
+        const apB = partsB.slice(1).join("");
+        if (apA === apB) return true;
+
+        const corto = apA.length <= apB.length ? apA : apB;
+        const largo = apA.length <= apB.length ? apB : apA;
+        if (corto.length >= 4 && (largo.length - corto.length) <= 2 && largo.startsWith(corto)) {
+          return true;
+        }
+
+        // Caso nombre completo vs usuario con inicial materna (ej. CRISTHIAN TRINIDAD INOCENTE vs CRISTHIAN.TRINIDADI)
+        if (partsA.length >= 3 && partsB.length === 2) {
+          if ((partsA[1] + partsA[2].charAt(0)) === partsB[1] || partsA[1] === partsB[1]) return true;
+        }
+        if (partsB.length >= 3 && partsA.length === 2) {
+          if ((partsB[1] + partsB[2].charAt(0)) === partsA[1] || partsB[1] === partsA[1]) return true;
+        }
+      }
+      return false;
+    }
+
+    function obtenerNombreCanonicoColaborador(nombreRaw) {
+      const limpio = String(nombreRaw || "").trim().toUpperCase();
+      if (!limpio) return "";
+      const listaUsuarios = (typeof catalogoUsuarios !== "undefined" && Array.isArray(catalogoUsuarios)) ? catalogoUsuarios : [];
+      const u = listaUsuarios.find(item =>
+        coincideIdentidadColaborador(item.nombre, limpio) ||
+        coincideIdentidadColaborador(item.usuario, limpio)
+      );
+      return u ? String(u.nombre || limpio).trim().toUpperCase() : limpio;
+    }
+
+    function buscarRegistroEnMapaIdentidad(mapaObj, nombreColaborador) {
+      if (!mapaObj || typeof mapaObj !== "object") return null;
+      const claveDirecta = String(nombreColaborador || "").trim().toUpperCase();
+      if (Object.prototype.hasOwnProperty.call(mapaObj, claveDirecta)) {
+        return mapaObj[claveDirecta];
+      }
+      const keys = Object.keys(mapaObj);
+      for (let i = 0; i < keys.length; i++) {
+        if (coincideIdentidadColaborador(keys[i], claveDirecta)) {
+          return mapaObj[keys[i]];
+        }
+      }
+      return null;
+    }
+
     function normalizarFechaIsoRegistro(rawFecha) {
       if (!rawFecha) return "";
       if (rawFecha instanceof Date && !isNaN(rawFecha.getTime())) {
@@ -1768,7 +1959,7 @@
 
         if (usuarioActivo) {
           const misHoy = limpiosSinBase64.filter(r =>
-            normalizarNombreClave(r.nombre) === normalizarNombreClave(usuarioActivo.nombre) &&
+            coincideIdentidadColaborador(r.nombre, usuarioActivo.nombre) &&
             r.fechaIso === hoyIso
           );
           localStorage.setItem("crediban_mis_marcas_hoy_v12", JSON.stringify(misHoy));
@@ -2361,15 +2552,14 @@
     function obtenerDniColaborador(nombreColaborador, dniRegistro = "") {
       const directo = String(dniRegistro || "").trim().toUpperCase();
       if (directo) return directo;
-      const objetivo = String(nombreColaborador || "").trim().toUpperCase();
-      const objetivoLimpio = objetivo.replace(/[^A-Z0-9]/g, "");
-      if (!objetivoLimpio) return "Sin registrar";
-      const encontrado = (usuariosSistema || []).find(u => {
-        const uNom = String(u.nombre || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-        const uUsr = String(u.usuario || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-        return uNom === objetivoLimpio || uUsr === objetivoLimpio;
-      });
-      return (encontrado && encontrado.dni) ? encontrado.dni : "Sin registrar";
+      const objetivo = normalizarNombreClave(nombreColaborador);
+      if (!objetivo) return "Sin registrar";
+      const listaUsuarios = (typeof catalogoUsuarios !== "undefined" && Array.isArray(catalogoUsuarios)) ? catalogoUsuarios : [];
+      const encontrado = listaUsuarios.find(u =>
+        coincideIdentidadColaborador(u.nombre, objetivo) ||
+        coincideIdentidadColaborador(u.usuario, objetivo)
+      );
+      return (encontrado && encontrado.dni) ? String(encontrado.dni).trim() : "Sin registrar";
     }
 
     function esUsuarioGerente(user) {
@@ -2381,8 +2571,7 @@
     }
 
     function colaboradorEsDelegadoSede(nombreColaborador) {
-      const clave = String(nombreColaborador || "").trim().toUpperCase();
-      return Boolean(mapaDelegadosSede[clave]);
+      return Boolean(buscarRegistroEnMapaIdentidad(mapaDelegadosSede, nombreColaborador));
     }
 
     function usuarioPuedeVerModuloRRHH(user) {
@@ -2951,9 +3140,8 @@
       if (!gridChecklist || !listaDetalle) return;
       if (elFecha) elFecha.textContent = hoyIso;
 
-      const miNombreClave = normalizarNombreClave(usuarioActivo.nombre);
       const misMarcasHoy = registrosAsistenciaGlobal.filter(r =>
-        normalizarNombreClave(r.nombre) === miNombreClave &&
+        coincideIdentidadColaborador(r.nombre, usuarioActivo.nombre) &&
         r.fechaIso === hoyIso
       );
 
@@ -3043,15 +3231,13 @@
      * 10. GESTIÓN DE PERSONAL SUPERVISADO, PERMISOS Y DELEGADOS DE CONTROL SEDE
      ***************************************************************************/
     function colaboradorDebeMarcar(nombreColaborador) {
-      const clave = String(nombreColaborador || "").trim().toUpperCase();
-      const registro = mapaPermisosAsistencia[clave];
+      const registro = buscarRegistroEnMapaIdentidad(mapaPermisosAsistencia, nombreColaborador);
       if (!registro) return true;
       return registro.debeMarcar !== false;
     }
 
     function obtenerMotivoPermisoEspecial(nombreColaborador) {
-      const clave = String(nombreColaborador || "").trim().toUpperCase();
-      const registro = mapaPermisosAsistencia[clave];
+      const registro = buscarRegistroEnMapaIdentidad(mapaPermisosAsistencia, nombreColaborador);
       if (registro && registro.debeMarcar === false) {
         return registro.motivo || "Permiso Especial Gerencia";
       }
@@ -5271,7 +5457,7 @@
         if (obligacionFiltro === "OBLIGADOS" && !supervisado) return false;
         if (obligacionFiltro === "EXONERADOS" && supervisado) return false;
 
-        if (colabFiltro !== "TODOS" && rNombreClave !== colabFiltroClave) return false;
+        if (colabFiltro !== "TODOS" && !coincideIdentidadColaborador(rNombreClave, colabFiltroClave)) return false;
         if (equipoFiltro !== "TODOS" && rEquipo !== equipoFiltro && !(equipoFiltro === "CAJA" && rRol === "CAJERO")) return false;
 
         return registroCoincideConPeriodo(rFecha);
@@ -5323,15 +5509,15 @@
       }
 
       grid.innerHTML = personalFiltrado.map(u => {
-        const uClave = normalizarNombreClave(u.nombre);
-        const regsU = registrosDelPeriodo.filter(r => normalizarNombreClave(r.nombre) === uClave);
+        const regsU = registrosDelPeriodo.filter(r => coincideIdentidadColaborador(r.nombre, u.nombre));
         const regEnt = regsU.find(r => r.tipo === "ENTRADA");
         const regSalRef = regsU.find(r => r.tipo === "SALIDA REFRIGERIO");
         const regRetRef = regsU.find(r => r.tipo === "RETORNO REFRIGERIO");
         const regSalFin = regsU.find(r => r.tipo === "SALIDA FINAL");
+        const diasUnicos = new Set(regsU.map(r => normalizarFechaIsoRegistro(r.fechaIso)).filter(Boolean)).size;
         const tardTotal = regsU.reduce((acc, r) => acc + (Number(r.minutosTardanza) || 0), 0);
         const extrasTotal = regsU.reduce((acc, r) => acc + obtenerMinutosExtrasValidos(r), 0);
-        const seleccionado = (colabFiltro === u.nombre);
+        const seleccionado = (colabFiltro !== "TODOS" && coincideIdentidadColaborador(colabFiltro, u.nombre));
 
         const rolChip = u.rol === "CAJERO"
           ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[9px] font-black">🏦 CAJA</span>`
@@ -5343,10 +5529,10 @@
           ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[9px] font-black">Sin registro</span>`
           : tardTotal > 0
           ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-black">⏰ +${tardTotal}m</span>`
-          : `<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-black">✅ ${regsU.length} marca(s)</span>`;
+          : `<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-black">✅ ${diasUnicos > 1 ? diasUnicos + ' días' : regsU.length + ' marca(s)'}</span>`;
 
         return `
-          <div onclick="seleccionarColaboradorDesdePanel('${escaparAttrJs(u.nombre)}')" class="p-2.5 rounded-xl border ${seleccionado ? 'border-[#59B447] bg-emerald-50/70 ring-2 ring-[#59B447]/30' : 'border-slate-200 bg-slate-50/70 hover:border-[#59B447]'} cursor-pointer transition space-y-1.5">
+          <div onclick="seleccionarColaboradorDesdePanel('${escaparAttrJs(u.nombre)}')" class="p-2.5 rounded-xl border ${seleccionado ? 'border-[#59B447] bg-emerald-50/80 ring-2 ring-[#59B447]/30 shadow-sm' : 'border-slate-200 bg-white hover:border-[#59B447] hover:shadow-sm'} cursor-pointer transition space-y-1.5">
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1 min-w-0">
                 ${rolChip}
@@ -5355,23 +5541,23 @@
               ${estadoChip}
             </div>
             <div class="flex items-center justify-between text-[10px] font-semibold text-slate-500">
-              <span>📍 ${escaparHtml(u.sede)}</span>
+              <span>📍 ${escaparHtml(u.sede)}${regsU.length > 0 ? ' • ' + regsU.length + ' marc.' : ''}</span>
               <span>${u.celular ? '📱 +' + escaparHtml(u.celular) : 'Sin cel.'}</span>
             </div>
             <div class="grid grid-cols-4 gap-1 pt-1 border-t border-slate-200/70 text-center text-[9px] font-bold">
-              <div class="p-1 rounded ${regEnt ? 'bg-emerald-100 text-emerald-900' : 'bg-white text-slate-400'}">
+              <div class="p-1 rounded ${regEnt ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-50 text-slate-400'}">
                 <span class="block text-[8px] uppercase">Ent.</span>
                 ${regEnt ? escaparHtml(regEnt.horaTexto.slice(0, 5)) : '--:--'}
               </div>
-              <div class="p-1 rounded ${regSalRef ? 'bg-amber-100 text-amber-900' : 'bg-white text-slate-400'}">
+              <div class="p-1 rounded ${regSalRef ? 'bg-amber-100 text-amber-900' : 'bg-slate-50 text-slate-400'}">
                 <span class="block text-[8px] uppercase">S.Ref</span>
                 ${regSalRef ? escaparHtml(regSalRef.horaTexto.slice(0, 5)) : '--:--'}
               </div>
-              <div class="p-1 rounded ${regRetRef ? 'bg-blue-100 text-blue-900' : 'bg-white text-slate-400'}">
+              <div class="p-1 rounded ${regRetRef ? 'bg-blue-100 text-blue-900' : 'bg-slate-50 text-slate-400'}">
                 <span class="block text-[8px] uppercase">R.Ref</span>
                 ${regRetRef ? escaparHtml(regRetRef.horaTexto.slice(0, 5)) : '--:--'}
               </div>
-              <div class="p-1 rounded ${regSalFin ? 'bg-slate-800 text-white' : 'bg-white text-slate-400'}">
+              <div class="p-1 rounded ${regSalFin ? 'bg-slate-800 text-white' : 'bg-slate-50 text-slate-400'}">
                 <span class="block text-[8px] uppercase">Sal.</span>
                 ${regSalFin ? escaparHtml(regSalFin.horaTexto.slice(0, 5)) : '--:--'}
               </div>
@@ -5398,12 +5584,10 @@
       const personalPermitido = personalBase.filter(
         u => u.rol !== "GERENTE" && colaboradorDebeMarcar(u.nombre)
       );
-      const marcaronHoySet = new Set(
-        registrosAsistenciaGlobal
-          .filter(r => normalizarFechaIsoRegistro(r.fechaIso) === hoyIso && r.tipo === "ENTRADA")
-          .map(r => normalizarNombreClave(r.nombre))
-      );
-      const pendientesHoy = personalPermitido.filter(u => !marcaronHoySet.has(normalizarNombreClave(u.nombre)));
+      const entradasHoyNombres = registrosAsistenciaGlobal
+        .filter(r => normalizarFechaIsoRegistro(r.fechaIso) === hoyIso && r.tipo === "ENTRADA")
+        .map(r => r.nombre);
+      const pendientesHoy = personalPermitido.filter(u => !entradasHoyNombres.some(n => coincideIdentidadColaborador(n, u.nombre)));
 
       document.getElementById("kpiTotalRegistros").textContent = total;
       document.getElementById("kpiPuntuales").textContent = puntuales;
@@ -5692,8 +5876,7 @@
       let tardanzasHoy = 0;
 
       const tarjetasHtml = personalSede.map(u => {
-        const uClave = normalizarNombreClave(u.nombre);
-        const marcasPersonaHoy = registrosHoySede.filter(r => normalizarNombreClave(r.nombre) === uClave);
+        const marcasPersonaHoy = registrosHoySede.filter(r => coincideIdentidadColaborador(r.nombre, u.nombre));
         const regEntrada = marcasPersonaHoy.find(r => r.tipo === "ENTRADA");
         const minTard = regEntrada ? (Number(regEntrada.minutosTardanza) || 0) : 0;
 
@@ -5809,8 +5992,7 @@
       const htmlPrivados = [];
 
       personalSede.forEach((u, idx) => {
-        const uClave = normalizarNombreClave(u.nombre);
-        const regsPersona = registrosRango.filter(r => normalizarNombreClave(r.nombre) === uClave);
+        const regsPersona = registrosRango.filter(r => coincideIdentidadColaborador(r.nombre, u.nombre));
         const entradasPersona = regsPersona.filter(r => r.tipo === "ENTRADA");
         const diasAsistidos = new Set(entradasPersona.map(r => r.fechaIso)).size;
         const puntuales = entradasPersona.filter(r => (Number(r.minutosTardanza) || 0) === 0).length;
@@ -5950,6 +6132,61 @@
       return dias[d.getDay()] || "";
     }
 
+    function parsearHoraASegundosDelDia(horaRaw) {
+      const str = String(horaRaw || "").trim();
+      if (!str) return null;
+      const m = str.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]\.?\s*m\.?)?/i);
+      if (!m) return null;
+      let hh = parseInt(m[1], 10);
+      const mm = parseInt(m[2], 10);
+      const ss = m[3] ? parseInt(m[3], 10) : 0;
+      const ampm = m[4] ? m[4].toLowerCase().replace(/[^ap]/g, "") : "";
+      if (isNaN(hh) || isNaN(mm) || isNaN(ss) || mm > 59 || ss > 59) return null;
+      if (ampm === "p" && hh < 12) hh += 12;
+      if (ampm === "a" && hh === 12) hh = 0;
+      if (hh < 0 || hh > 23) return null;
+      return hh * 3600 + mm * 60 + ss;
+    }
+
+    function formatearSegundosAHoraPromedio(segPromedio) {
+      if (segPromedio === null || segPromedio === undefined || isNaN(segPromedio)) return "--:--";
+      const total = Math.round(segPromedio);
+      const hh24 = Math.floor(total / 3600) % 24;
+      const mm = Math.floor((total % 3600) / 60);
+      const sufijo = hh24 >= 12 ? "PM" : "AM";
+      const hh12 = (hh24 % 12) || 12;
+      return `${String(hh12).padStart(2, "0")}:${String(mm).padStart(2, "0")} ${sufijo}`;
+    }
+
+    function obtenerDiaSemanaDesdeFechaIso(fechaRaw) {
+      const iso = normalizarFechaIsoRegistro(fechaRaw);
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return -1;
+      const dt = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+      return isNaN(dt.getTime()) ? -1 : dt.getDay(); // 0=Dom, 1..5=Lun-Vie, 6=Sab
+    }
+
+    function calcularPromediosHoraIngreso(listaRegistros) {
+      const segLV = [];
+      const segSab = [];
+      (listaRegistros || []).forEach(r => {
+        if (String(r.tipo || "").toUpperCase() !== "ENTRADA") return;
+        const dia = obtenerDiaSemanaDesdeFechaIso(r.fechaIso);
+        const seg = parsearHoraASegundosDelDia(r.horaTexto);
+        if (seg === null) return;
+        if (dia >= 1 && dia <= 5) segLV.push(seg);
+        else if (dia === 6) segSab.push(seg);
+      });
+      const promLVSeg = segLV.length > 0 ? segLV.reduce((a, b) => a + b, 0) / segLV.length : null;
+      const promSabSeg = segSab.length > 0 ? segSab.reduce((a, b) => a + b, 0) / segSab.length : null;
+      return {
+        promLV: formatearSegundosAHoraPromedio(promLVSeg),
+        countLV: segLV.length,
+        promSab: formatearSegundosAHoraPromedio(promSabSeg),
+        countSab: segSab.length
+      };
+    }
+
     function exportarReporteAsistenciaPDF() {
       if (!usuarioActivo || (!esUsuarioGerente(usuarioActivo) && !esUsuarioAdministrador(usuarioActivo))) return;
 
@@ -6034,9 +6271,11 @@
         const totalExcesoRefriMin = filtrados.reduce((acc, r) => acc + (Number(r.minutosExcesoRefri) || 0), 0);
         const totalExtrasMin = filtrados.reduce((acc, r) => acc + obtenerMinutosExtrasValidos(r), 0);
 
+        const promGlobalIngreso = calcularPromediosHoraIngreso(entradas);
+
         doc.setFillColor(234, 247, 232);
         doc.setDrawColor(89, 180, 71);
-        doc.roundedRect(12, 34, 273, 20, 2, 2, "FD");
+        doc.roundedRect(12, 34, 273, 25.5, 2, 2, "FD");
 
         doc.setFont("helvetica", "bold");
         doc.setFontSize(9);
@@ -6057,14 +6296,20 @@
           : `- Tardanza de Entrada Acumulada: ${totalTardanzaMin} min (${(totalTardanzaMin / 60).toFixed(2)} hrs)   |   Exceso de Refrigerio: ${totalExcesoRefriMin} min.`;
 
         doc.text(lineaMetricasTxt, 16, 51);
+        doc.text(
+          `- Promedio de Hora de Ingreso: Lunes a Viernes: ${promGlobalIngreso.promLV} (${promGlobalIngreso.countLV} ing.)   |   Sabados: ${promGlobalIngreso.promSab} (${promGlobalIngreso.countSab} ing.).`,
+          16,
+          56.5
+        );
 
         const mapaPorPersona = {};
         filtrados.forEach(r => {
-          const key = `${r.nombre}_${r.sede}`;
+          const nombreCanon = obtenerNombreCanonicoColaborador(r.nombre);
+          const key = `${nombreCanon}_${r.sede}`;
           if (!mapaPorPersona[key]) {
             mapaPorPersona[key] = {
-              nombre: r.nombre,
-              dni: obtenerDniColaborador(r.nombre, r.dni),
+              nombre: nombreCanon,
+              dni: obtenerDniColaborador(nombreCanon, r.dni),
               rol: r.rol,
               sede: r.sede,
               diasConEntrada: new Set(),
@@ -6087,11 +6332,13 @@
         const listaPersonas = Object.values(mapaPorPersona).sort((a, b) => a.nombre.localeCompare(b.nombre));
 
         const cabecerasResumen = incluirHorasExtras
-          ? ["COLABORADOR", "DNI / DOC.", "CARGO / RANGO", "SEDE", "DIAS ASIST.", "MARCAJES", "TARDANZA ENTRADA", "EXCESO REFRI.", "H. EXTRAS (CAJA/ADMIN)", "CONDICION"]
-          : ["COLABORADOR", "DNI / DOC.", "CARGO / RANGO", "SEDE", "DIAS ASIST.", "MARCAJES", "TARDANZA ENTRADA", "EXCESO REFRI.", "CONDICION"];
+          ? ["COLABORADOR", "DNI / DOC.", "CARGO / RANGO", "SEDE", "DIAS ASIST.", "PROM. ENT. L-V", "PROM. ENT. SAB", "MARCAJES", "TARDANZA ENTRADA", "EXCESO REFRI.", "H. EXTRAS (CAJA/ADMIN)", "CONDICION"]
+          : ["COLABORADOR", "DNI / DOC.", "CARGO / RANGO", "SEDE", "DIAS ASIST.", "PROM. ENT. L-V", "PROM. ENT. SAB", "MARCAJES", "TARDANZA ENTRADA", "EXCESO REFRI.", "CONDICION"];
 
         const filasResumenPersona = listaPersonas.map(p => {
           const condicionTexto = colaboradorDebeMarcar(p.nombre) ? "SUPERVISADO" : obtenerMotivoPermisoEspecial(p.nombre);
+          const promP = calcularPromediosHoraIngreso(p.registros);
+          p.promIngreso = promP;
           if (incluirHorasExtras) {
             return [
               p.nombre,
@@ -6099,6 +6346,8 @@
               p.rol,
               p.sede,
               p.diasConEntrada.size,
+              promP.promLV,
+              promP.promSab,
               p.totalMarcas,
               `${p.minTardanza} min (${(p.minTardanza / 60).toFixed(2)} h)`,
               `${p.minExcesoRefri} min`,
@@ -6112,6 +6361,8 @@
             p.rol,
             p.sede,
             p.diasConEntrada.size,
+            promP.promLV,
+            promP.promSab,
             p.totalMarcas,
             `${p.minTardanza} min (${(p.minTardanza / 60).toFixed(2)} h)`,
             `${p.minExcesoRefri} min`,
@@ -6120,12 +6371,12 @@
         });
 
         doc.autoTable({
-          startY: 57,
+          startY: 62.5,
           head: [cabecerasResumen],
           body: filasResumenPersona,
           theme: "grid",
-          headStyles: { fillColor: [27, 67, 50], textColor: 255, fontSize: 7.5, fontStyle: "bold" },
-          bodyStyles: { fontSize: 7.2, textColor: [15, 23, 42] },
+          headStyles: { fillColor: [27, 67, 50], textColor: 255, fontSize: 6.9, fontStyle: "bold" },
+          bodyStyles: { fontSize: 6.8, textColor: [15, 23, 42] },
           alternateRowStyles: { fillColor: [248, 250, 252] },
           margin: { left: 12, right: 12 }
         });
@@ -6146,15 +6397,16 @@
             doc.roundedRect(12, currentY, 273, 8, 1.5, 1.5, "FD");
 
             doc.setFont("helvetica", "bold");
-            doc.setFontSize(8.2);
+            doc.setFontSize(7.5);
             doc.setTextColor(15, 41, 30);
 
+            const promInd = persona.promIngreso || calcularPromediosHoraIngreso(persona.registros);
             const resumenExtrasAsesor = (incluirHorasExtras && aplicaHorasExtrasPorRol(persona.rol))
-              ? `  |  H. Extras: ${persona.minExtras} min`
+              ? ` | Extras: ${persona.minExtras}m`
               : "";
 
             doc.text(
-              `2.${idxPersona + 1} REGISTRO INDIVIDUAL: ${persona.nombre} | DNI: ${persona.dni} (${persona.rol} - SEDE ${persona.sede})  |  Condicion: ${condicionPersona}  |  Dias Asist.: ${persona.diasConEntrada.size}  |  Tardanza: ${persona.minTardanza} min${resumenExtrasAsesor}`,
+              `2.${idxPersona + 1} ${persona.nombre} | DNI: ${persona.dni} (${persona.rol} - ${persona.sede}) | Dias: ${persona.diasConEntrada.size} | Prom. L-V: ${promInd.promLV} | Prom. Sab: ${promInd.promSab} | Tard.: ${persona.minTardanza}m${resumenExtrasAsesor}`,
               15,
               currentY + 5.3
             );
@@ -6397,11 +6649,12 @@
       const mapaTrabajadores = {};
 
       filtrados.forEach(r => {
-        const clave = `${r.nombre}|${r.sede}`;
+        const nombreCanon = obtenerNombreCanonicoColaborador(r.nombre);
+        const clave = `${nombreCanon}|${r.sede}`;
         if (!mapaTrabajadores[clave]) {
           mapaTrabajadores[clave] = {
-            nombre: r.nombre,
-            dni: obtenerDniColaborador(r.nombre, r.dni),
+            nombre: nombreCanon,
+            dni: obtenerDniColaborador(nombreCanon, r.dni),
             rol: r.rol,
             sede: r.sede,
             area: r.equipo || "GENERAL",
