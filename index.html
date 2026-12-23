@@ -840,6 +840,18 @@
               <input id="chkPdfIncluirExtras" type="checkbox" class="w-3.5 h-3.5 accent-[#59B447] rounded" />
               <span>⚡ Incluir Horas Extras (Desactivado)</span>
             </label>
+            <div class="inline-flex items-center gap-1 bg-white border border-amber-300 rounded-lg p-0.5 shadow-sm">
+              <button type="button" id="btnToggleSinTolerancia" onclick="alternarSimulacionSinTolerancia()" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-100 hover:bg-amber-100 text-slate-700 transition cursor-pointer" title="Cambia con un clic entre la tolerancia guardada en BD y Sin Tolerancia (0 min)">
+                ⏱️ Tol.: Según BD
+              </button>
+              <select id="selectToleranciaReporte" onchange="cambiarToleranciaReporte(this.value)" class="px-1.5 py-1 rounded-md bg-transparent text-[11px] font-extrabold text-slate-700 outline-none cursor-pointer" title="Simula la tardanza con distintos minutos de tolerancia">
+                <option value="BD">Según BD</option>
+                <option value="0">0 min (Sin tol.)</option>
+                <option value="5">5 min</option>
+                <option value="10">10 min</option>
+                <option value="15">15 min</option>
+              </select>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
@@ -2422,7 +2434,7 @@
             salidaLV: normalizarHoraTexto(item.salidaLV || item.Hora_Salida_LV || item.horaSalida || "18:30", "18:30"),
             entradaSab: normalizarHoraTexto(item.entradaSab || item.Hora_Entrada_Sab || "09:00", "09:00"),
             salidaSab: normalizarHoraTexto(item.salidaSab || item.Hora_Salida_Sab || "13:30", "13:30"),
-            toleranciaMin: Number(item.toleranciaMin ?? item.Tolerancia_Min ?? item.tolerancia ?? 10) || 10,
+            toleranciaMin: isNaN(Number(item.toleranciaMin ?? item.Tolerancia_Min ?? item.tolerancia ?? 10)) ? 10 : Number(item.toleranciaMin ?? item.Tolerancia_Min ?? item.tolerancia ?? 10),
             refrigerioMin: Number(item.refrigerioMin ?? item.Refrigerio_Min ?? item.refrigerio ?? 60) || 60,
             salidaCajaLV: normalizarHoraTexto(item.salidaCajaLV || item.Salida_Caja_LV || "19:00", "19:00"),
             salidaCajaSab: normalizarHoraTexto(item.salidaCajaSab || item.Salida_Caja_Sab || "14:00", "14:00")
@@ -2445,7 +2457,7 @@
               salidaLV: normalizarHoraTexto(row.Hora_Salida_LV || row.salidaLV || "18:30", "18:30"),
               entradaSab: normalizarHoraTexto(row.Hora_Entrada_Sab || row.entradaSab || "09:00", "09:00"),
               salidaSab: normalizarHoraTexto(row.Hora_Salida_Sab || row.salidaSab || "13:30", "13:30"),
-              toleranciaMin: Number(row.Tolerancia_Min ?? row.toleranciaMin ?? 10) || 10,
+              toleranciaMin: isNaN(Number(row.Tolerancia_Min ?? row.toleranciaMin ?? 10)) ? 10 : Number(row.Tolerancia_Min ?? row.toleranciaMin ?? 10),
               refrigerioMin: Number(row.Refrigerio_Min ?? row.refrigerioMin ?? 60) || 60,
               salidaCajaLV: normalizarHoraTexto(row.Salida_Caja_LV || row.salidaCajaLV || "19:00", "19:00"),
               salidaCajaSab: normalizarHoraTexto(row.Salida_Caja_Sab || row.salidaCajaSab || "14:00", "14:00")
@@ -2730,7 +2742,7 @@
       const esSabado = (fechaObj.getDay() === 6);
       const horaEntradaStr = esSabado ? (regla.entradaSab || "09:00") : (regla.entradaLV || "08:30");
       const partes = String(horaEntradaStr).split(":").map(Number);
-      const limiteMin = (partes[0] || 8) * 60 + (partes[1] || 30) + (Number(regla.toleranciaMin) || 0);
+      const limiteMin = (isNaN(partes[0]) ? 8 : partes[0]) * 60 + (isNaN(partes[1]) ? 0 : partes[1]) + (isNaN(Number(regla.toleranciaMin)) ? 0 : Number(regla.toleranciaMin));
       const minActuales = fechaObj.getHours() * 60 + fechaObj.getMinutes();
 
       return minActuales > limiteMin ? (minActuales - limiteMin) : 0;
@@ -5479,6 +5491,81 @@
       return `https://wa.me/?text=${encoded}`;
     }
 
+    let toleranciaSimuladaReporte = null; // null = según BD; número >= 0 = minutos de tolerancia simulados
+
+    function obtenerEtiquetaToleranciaReporte() {
+      if (toleranciaSimuladaReporte === null) return "Según BD";
+      if (toleranciaSimuladaReporte === 0) return "Sin Tolerancia (0 min)";
+      return `Simulada (${toleranciaSimuladaReporte} min)`;
+    }
+
+    function obtenerMinutosTardanzaEfectivos(r) {
+      if (!r) return 0;
+      if (toleranciaSimuladaReporte === null) {
+        return Number(r.minutosTardanza) || 0;
+      }
+      if (String(r.tipo || "").trim().toUpperCase() !== "ENTRADA") return 0;
+      if (String(r.modalidad || "").trim().toUpperCase() === "CAMPO") return 0;
+
+      const fechaIso = normalizarFechaIsoRegistro(r.fechaIso);
+      if (fechaIso && Array.isArray(FERIADOS_NO_LABORABLES) && FERIADOS_NO_LABORABLES.includes(fechaIso)) return 0;
+      const diaSem = obtenerDiaSemanaDesdeFechaIso(fechaIso);
+      if (diaSem === 0) return 0;
+
+      const seg = parsearHoraASegundosDelDia(r.horaTexto);
+      if (seg === null) return Number(r.minutosTardanza) || 0;
+
+      const sedeKey = normalizarTextoSede(r.sede || "HUACHO");
+      const regla = PARAMETROS_SEDES[sedeKey] || { entradaLV: "08:30", entradaSab: "09:00" };
+      const horaOficialStr = (diaSem === 6) ? (regla.entradaSab || "09:00") : (regla.entradaLV || "08:30");
+      const partes = String(horaOficialStr).split(":").map(Number);
+      const minOficial = (isNaN(partes[0]) ? 8 : partes[0]) * 60 + (isNaN(partes[1]) ? 0 : partes[1]);
+      const minLimite = minOficial + Number(toleranciaSimuladaReporte);
+      const minEntrada = Math.floor(seg / 60);
+
+      return minEntrada > minLimite ? (minEntrada - minLimite) : 0;
+    }
+
+    function actualizarUiBotonesTolerancia() {
+      const btn = document.getElementById("btnToggleSinTolerancia");
+      const sel = document.getElementById("selectToleranciaReporte");
+      if (sel) {
+        sel.value = (toleranciaSimuladaReporte === null) ? "BD" : String(toleranciaSimuladaReporte);
+      }
+      if (btn) {
+        if (toleranciaSimuladaReporte === 0) {
+          btn.className = "px-2.5 py-1 rounded-md text-[11px] font-black bg-rose-600 text-white shadow-sm transition cursor-pointer";
+          btn.textContent = "🔥 Sin Tolerancia (0m)";
+        } else if (toleranciaSimuladaReporte !== null) {
+          btn.className = "px-2.5 py-1 rounded-md text-[11px] font-black bg-amber-500 text-slate-950 shadow-sm transition cursor-pointer";
+          btn.textContent = `⏱️ Tol.: ${toleranciaSimuladaReporte}m`;
+        } else {
+          btn.className = "px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-100 hover:bg-amber-100 text-slate-700 transition cursor-pointer";
+          btn.textContent = "⏱️ Tol.: Según BD";
+        }
+      }
+    }
+
+    function alternarSimulacionSinTolerancia() {
+      toleranciaSimuladaReporte = (toleranciaSimuladaReporte === 0) ? null : 0;
+      actualizarUiBotonesTolerancia();
+      renderizarReportes();
+      mostrarToast(toleranciaSimuladaReporte === 0
+        ? "🔥 Evaluando tardanzas SIN tolerancia (0 min)"
+        : "⏱️ Restaurado a tardanzas según tolerancia de BD");
+    }
+
+    function cambiarToleranciaReporte(valor) {
+      if (valor === "BD" || valor === "" || valor === null || valor === undefined) {
+        toleranciaSimuladaReporte = null;
+      } else {
+        const n = parseInt(valor, 10);
+        toleranciaSimuladaReporte = isNaN(n) ? null : Math.max(0, n);
+      }
+      actualizarUiBotonesTolerancia();
+      renderizarReportes();
+    }
+
     function seleccionarColaboradorDesdePanel(nombreColaborador) {
       const sel = document.getElementById("filtroTrabajadorReporte");
       if (!sel) return;
@@ -5514,8 +5601,10 @@
         const regSalRef = regsU.find(r => r.tipo === "SALIDA REFRIGERIO");
         const regRetRef = regsU.find(r => r.tipo === "RETORNO REFRIGERIO");
         const regSalFin = regsU.find(r => r.tipo === "SALIDA FINAL");
+        const diasConEntrada = new Set(regsU.filter(r => r.tipo === "ENTRADA").map(r => normalizarFechaIsoRegistro(r.fechaIso)).filter(Boolean)).size;
         const diasUnicos = new Set(regsU.map(r => normalizarFechaIsoRegistro(r.fechaIso)).filter(Boolean)).size;
-        const tardTotal = regsU.reduce((acc, r) => acc + (Number(r.minutosTardanza) || 0), 0);
+        const diasAsist = diasConEntrada > 0 ? diasConEntrada : diasUnicos;
+        const tardTotal = regsU.reduce((acc, r) => acc + obtenerMinutosTardanzaEfectivos(r), 0);
         const extrasTotal = regsU.reduce((acc, r) => acc + obtenerMinutosExtrasValidos(r), 0);
         const seleccionado = (colabFiltro !== "TODOS" && coincideIdentidadColaborador(colabFiltro, u.nombre));
 
@@ -5529,7 +5618,11 @@
           ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[9px] font-black">Sin registro</span>`
           : tardTotal > 0
           ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-black">⏰ +${tardTotal}m</span>`
-          : `<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-black">✅ ${diasUnicos > 1 ? diasUnicos + ' días' : regsU.length + ' marca(s)'}</span>`;
+          : `<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-black">✅ Puntual</span>`;
+
+        const diasBadge = diasAsist > 0
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[#1B4332] text-[9.5px] font-black">📅 ${diasAsist} ${diasAsist === 1 ? 'día asist.' : 'días asist.'}</span>`
+          : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-400 text-[9.5px] font-bold">📅 0 días</span>`;
 
         return `
           <div onclick="seleccionarColaboradorDesdePanel('${escaparAttrJs(u.nombre)}')" class="p-2.5 rounded-xl border ${seleccionado ? 'border-[#59B447] bg-emerald-50/80 ring-2 ring-[#59B447]/30 shadow-sm' : 'border-slate-200 bg-white hover:border-[#59B447] hover:shadow-sm'} cursor-pointer transition space-y-1.5">
@@ -5540,8 +5633,11 @@
               </div>
               ${estadoChip}
             </div>
-            <div class="flex items-center justify-between text-[10px] font-semibold text-slate-500">
-              <span>📍 ${escaparHtml(u.sede)}${regsU.length > 0 ? ' • ' + regsU.length + ' marc.' : ''}</span>
+            <div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                ${diasBadge}
+                <span>${regsU.length > 0 ? regsU.length + ' marc.' : '📍 ' + escaparHtml(u.sede)}</span>
+              </div>
               <span>${u.celular ? '📱 +' + escaparHtml(u.celular) : 'Sin cel.'}</span>
             </div>
             <div class="grid grid-cols-4 gap-1 pt-1 border-t border-slate-200/70 text-center text-[9px] font-bold">
@@ -5575,8 +5671,8 @@
 
       const total = filtrados.length;
       const entradas = filtrados.filter(r => r.tipo === "ENTRADA");
-      const puntuales = entradas.filter(r => (Number(r.minutosTardanza) || 0) === 0).length;
-      const tardanzasMin = filtrados.reduce((acc, r) => acc + (Number(r.minutosTardanza) || 0), 0);
+      const puntuales = entradas.filter(r => obtenerMinutosTardanzaEfectivos(r) === 0).length;
+      const tardanzasMin = filtrados.reduce((acc, r) => acc + obtenerMinutosTardanzaEfectivos(r), 0);
       const excesoRefriMin = filtrados.reduce((acc, r) => acc + (Number(r.minutosExcesoRefri) || 0), 0);
       const horasExtrasMin = filtrados.reduce((acc, r) => acc + obtenerMinutosExtrasValidos(r), 0);
 
@@ -5620,8 +5716,13 @@
       const colabElegido = document.getElementById("filtroTrabajadorReporte")?.value || "TODOS";
       const periodoTxt = obtenerDescripcionPeriodoActual();
 
-      document.getElementById("analisisEtiquetaPeriodo").textContent = `${alcanceSedeTxt} • ${periodoTxt}`;
+      const etiquetaTol = toleranciaSimuladaReporte !== null ? ` • 🔥 ${obtenerEtiquetaToleranciaReporte()}` : "";
+      document.getElementById("analisisEtiquetaPeriodo").textContent = `${alcanceSedeTxt} • ${periodoTxt}${etiquetaTol}`;
+      const notaTolHtml = toleranciaSimuladaReporte !== null
+        ? `<span class="inline-block px-2 py-0.5 mr-1.5 rounded-full bg-rose-500 text-white text-[10px] font-black">🔥 ${escaparHtml(obtenerEtiquetaToleranciaReporte())}</span>`
+        : "";
       document.getElementById("analisisTextoResumen").innerHTML =
+        notaTolHtml +
         `📊 <strong>Alcance:</strong> ${colabElegido === 'TODOS' ? 'Todo el personal supervisado' : escaparHtml(colabElegido)} (${total} marcajes, ${entradas.length} ingresos). ` +
         `✅ <strong>Índice de Puntualidad:</strong> ${pctPuntualidad}% (${puntuales} ingresos a tiempo). ` +
         `⏰ <strong>Tardanza Acumulada:</strong> ${tardanzasMin} min (${(tardanzasMin / 60).toFixed(2)} hrs) | ` +
@@ -5657,7 +5758,7 @@
           </div>`;
       } else {
         contTarjetas.innerHTML = filtrados.map((r, idx) => {
-          const tard = Number(r.minutosTardanza) || 0;
+          const tard = obtenerMinutosTardanzaEfectivos(r);
           const excRefri = Number(r.minutosExcesoRefri) || 0;
           const extras = obtenerMinutosExtrasValidos(r);
           const motivoPermiso = obtenerMotivoPermisoEspecial(r.nombre);
@@ -5714,7 +5815,7 @@
 
       const tbody = document.getElementById("tablaReporteBody");
       tbody.innerHTML = filtrados.map((r, idx) => {
-        const tard = Number(r.minutosTardanza) || 0;
+        const tard = obtenerMinutosTardanzaEfectivos(r);
         const excRefri = Number(r.minutosExcesoRefri) || 0;
         const extras = obtenerMinutosExtrasValidos(r);
         const tieneFoto = Boolean(r.fotoUrl || r.linkFotoOriginal);
@@ -5772,7 +5873,7 @@
             <p class="text-[11px] font-semibold text-slate-600">🛡️ Administradores hoy: <strong>${adminsHoy}</strong> | Permisos: <strong>${exoneradosSede}</strong></p>
             <p class="text-[11px] font-semibold text-slate-600">⏰ Tardanza hoy: <strong class="${tardanzaSede > 0 ? 'text-rose-600' : 'text-emerald-600'}">${tardanzaSede} min</strong></p>
             <p class="text-[11px] font-semibold text-slate-600">⚡ Extras (Caja/Admin): <strong class="text-blue-600">${extrasSede} min</strong></p>
-            <p class="text-[10px] text-slate-400">Horario L-V: ${escaparHtml(regla.entradaLV || '08:30')} - ${escaparHtml(regla.salidaLV || '18:30')} (Tol. ${regla.toleranciaMin || 10}m)</p>
+            <p class="text-[10px] text-slate-400">Horario L-V: ${escaparHtml(regla.entradaLV || '08:30')} - ${escaparHtml(regla.salidaLV || '18:30')} (Tol. ${regla.toleranciaMin ?? 10}m)</p>
           </div>`;
       }).join("");
     }
@@ -5818,7 +5919,8 @@
         if (!entradaHoy) {
           const ahora = new Date();
           const partes = String(horaOficial).split(":").map(Number);
-          const minLimite = (partes[0] || 8) * 60 + (partes[1] || 30) + (Number(reglaSede.toleranciaMin) || 10);
+          const tolSedeVal = isNaN(Number(reglaSede.toleranciaMin)) ? 10 : Number(reglaSede.toleranciaMin);
+          const minLimite = (isNaN(partes[0]) ? 8 : partes[0]) * 60 + (isNaN(partes[1]) ? 0 : partes[1]) + tolSedeVal;
           const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
           modoEfectivo = (minAhora > minLimite) ? "TARDE_SIN_MARCAR" : "POR_LLEGAR";
         } else if ((Number(entradaHoy.minutosTardanza) || 0) > 0) {
@@ -5829,7 +5931,7 @@
       }
 
       if (modoEfectivo === "POR_LLEGAR") {
-        return `👋 Hola *${colaborador.nombre}*, te saludamos del *Área de Recursos Humanos de CREDIBAN* 🏢.\n\n⏳ Te recordamos que tu horario de ingreso en la *Sede ${colaborador.sede}* es a las *${horaOficial}* (Tolerancia: ${reglaSede.toleranciaMin || 10} min). Por favor, recuerda registrar tu *ENTRADA* en la App de Asistencia apenas llegues a la agencia. ¡Que tengas una excelente jornada! 💪`;
+        return `👋 Hola *${colaborador.nombre}*, te saludamos del *Área de Recursos Humanos de CREDIBAN* 🏢.\n\n⏳ Te recordamos que tu horario de ingreso en la *Sede ${colaborador.sede}* es a las *${horaOficial}* (Tolerancia: ${reglaSede.toleranciaMin ?? 10} min). Por favor, recuerda registrar tu *ENTRADA* en la App de Asistencia apenas llegues a la agencia. ¡Que tengas una excelente jornada! 💪`;
       }
       if (modoEfectivo === "TARDE_SIN_MARCAR") {
         return `🚨 Hola *${colaborador.nombre}*, te escribimos del *Área de Recursos Humanos de CREDIBAN* 🏢.\n\n⏰ En nuestro sistema de control aún no figura tu marcaje de *ENTRADA* del día de hoy (${hoyIso}) en la *Sede ${colaborador.sede}* (Hora de ingreso: *${horaOficial}*). Te encuentras con tardanza; por favor registra tu asistencia de inmediato al llegar o indícanos si te encuentras en comisión de campo. 📲`;
@@ -6259,15 +6361,15 @@
 
         doc.setFontSize(7.2);
         doc.setTextColor(226, 232, 240);
-        doc.text(`Emitido por: ${usuarioActivo.nombre} (${usuarioActivo.rol})  |  Horas Extras: ${incluirHorasExtras ? 'CONSIDERADAS' : 'NO CONSIDERADAS'}  |  Emision: ${new Date().toLocaleString("es-PE")}`, 84, 25.5);
+        doc.text(`Emitido por: ${usuarioActivo.nombre} (${usuarioActivo.rol})  |  Tolerancia: ${obtenerEtiquetaToleranciaReporte().toUpperCase()}  |  H. Extras: ${incluirHorasExtras ? 'SI' : 'NO'}  |  Emision: ${new Date().toLocaleString("es-PE")}`, 84, 25.5);
 
         const totalMarcajes = filtrados.length;
         const entradas = filtrados.filter(r => r.tipo === "ENTRADA");
-        const puntuales = entradas.filter(r => (Number(r.minutosTardanza) || 0) === 0).length;
+        const puntuales = entradas.filter(r => obtenerMinutosTardanzaEfectivos(r) === 0).length;
         const conTardanza = entradas.length - puntuales;
         const pctPuntualidad = entradas.length > 0 ? Math.round((puntuales / entradas.length) * 100) : 100;
 
-        const totalTardanzaMin = filtrados.reduce((acc, r) => acc + (Number(r.minutosTardanza) || 0), 0);
+        const totalTardanzaMin = filtrados.reduce((acc, r) => acc + obtenerMinutosTardanzaEfectivos(r), 0);
         const totalExcesoRefriMin = filtrados.reduce((acc, r) => acc + (Number(r.minutosExcesoRefri) || 0), 0);
         const totalExtrasMin = filtrados.reduce((acc, r) => acc + obtenerMinutosExtrasValidos(r), 0);
 
@@ -6323,7 +6425,7 @@
           const item = mapaPorPersona[key];
           item.totalMarcas++;
           if (r.tipo === "ENTRADA") item.diasConEntrada.add(r.fechaIso);
-          item.minTardanza += Number(r.minutosTardanza) || 0;
+          item.minTardanza += obtenerMinutosTardanzaEfectivos(r);
           item.minExcesoRefri += Number(r.minutosExcesoRefri) || 0;
           item.minExtras += obtenerMinutosExtrasValidos(r);
           item.registros.push(r);
@@ -6433,7 +6535,7 @@
               if (reg.tipo === "RETORNO REFRIGERIO") dObj.retornoRefri = reg.horaTexto;
               if (reg.tipo === "SALIDA FINAL") dObj.salidaFinal = reg.horaTexto;
 
-              dObj.minTardanza += Number(reg.minutosTardanza) || 0;
+              dObj.minTardanza += obtenerMinutosTardanzaEfectivos(reg);
               dObj.minExcesoRefri += Number(reg.minutosExcesoRefri) || 0;
               dObj.minExtras += obtenerMinutosExtrasValidos(reg);
               if (reg.direccion && !dObj.direcciones.includes(reg.direccion)) {
@@ -6617,7 +6719,7 @@
         escaparCeldaCsv(r.equipo),
         escaparCeldaCsv(colaboradorDebeMarcar(r.nombre) ? "SUPERVISADO" : obtenerMotivoPermisoEspecial(r.nombre)),
         escaparCeldaCsv(r.tipo),
-        Number(r.minutosTardanza) || 0,
+        obtenerMinutosTardanzaEfectivos(r),
         Number(r.minutosExcesoRefri) || 0,
         obtenerMinutosExtrasValidos(r),
         escaparCeldaCsv(r.direccion || ""),
@@ -6670,7 +6772,7 @@
         const t = mapaTrabajadores[clave];
         t.totalMarcajes++;
         if (r.fechaIso) t.diasLaboradosSet.add(r.fechaIso);
-        const minTard = Number(r.minutosTardanza) || 0;
+        const minTard = obtenerMinutosTardanzaEfectivos(r);
         if (minTard > 0) {
           if (r.fechaIso) t.diasTardanzaSet.add(r.fechaIso);
           t.minTardanza += minTard;
