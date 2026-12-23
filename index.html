@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CREDIBAN | Asistencia, RR.HH. y Gestión en Campo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20transform%3D%22translate%2830%2C0%29%22%20fill%3D%22%2359B447%22%3E%3Crect%20x%3D%2290%22%20y%3D%228%22%20width%3D%2224%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Crect%20x%3D%2271%22%20y%3D%2231%22%20width%3D%2261%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2255%22%20width%3D%2274%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Crect%20x%3D%2231%22%20y%3D%2279%22%20width%3D%2275%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%22103%22%20width%3D%2263%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Crect%20x%3D%2237%22%20y%3D%22128%22%20width%3D%2224%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Cpath%20d%3D%22M143%2055%20C141%2078%20130%2095%20111%20107%20C96%20117%2081%20122%2072%20134%20C62%20147%2063%20166%2070%20181%20C76%20195%2087%20208%2097%20216%20C107%20201%20118%20189%20131%20177%20C144%20166%20157%20156%20164%20141%20C173%20123%20173%20104%20168%2089%20C164%2074%20156%2062%20143%2055%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
+  <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20transform%3D%22translate%2830%2C0%29%22%20fill%3D%22%2359B447%22%3E%3Crect%20x%3D%2290%22%20y%3D%228%22%20width%3D%2224%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Crect%20x%3D%2271%22%20y%3D%2231%22%20width%3D%2261%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2255%22%20width%3D%2274%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Crect%20x%3D%2231%22%20y%3D%2279%22%20width%3D%2275%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%22103%22%20width%3D%2263%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Crect%20x%3D%2237%22%20y%3D%22128%22%20width%3D%2224%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%3Cpath%20d%3D%22M143%2055%20C141%2078%20130%2095%20111%20107%20C96%20117%2081%20122%2072%20134%20C62%20147%2063%20166%2070%20181%20C76%20195%2087%20208%2097%20216%20C107%20201%20118%20189%20131%20177%20C144%20166%20157%20156%20164%20141%20C173%20123%20173%20104%20168%2089%20C164%2074%20156%2062%20143%2055%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
+  <meta name="theme-color" content="#0F291E" />
 
   <!-- Tailwind CSS & Librerías Oficiales -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -37,9 +40,12 @@
       font-family: 'Inter', sans-serif;
       background-color: #F1F5F9;
       color: #0F172A;
+      min-height: 100dvh;
       overflow-x: hidden;
       overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
     }
+    button, a, select, input { touch-action: manipulation; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -1315,7 +1321,7 @@
      * 1. CONFIGURACIÓN DE SERVIDORES Y CREDENCIALES EN LÍNEA
      ***************************************************************************/
     const CONFIG_SISTEMA = {
-      ATTENDANCE_API_URL: "https://script.google.com/macros/s/AKfycbzhHImayB8Qu2WnFI0dYhWIU11L7eV78gRidEp_at8ulhlyPzWTm1at4CjtrHs6dwb_Gg/exec",
+      ATTENDANCE_API_URL: "https://script.google.com/macros/s/AKfycbxGhuNSyI3U5ktzD0CnaN1ijNxliLG7pXCDP8LSgxznpa9zbhIAMKzpEUxesshrhRNG/exec",
       AUTH_USERS_API_URL: "https://script.google.com/macros/s/AKfycbyPGo-OSC0KZcz03bAMpKQ82cipc2T1LNztaI229FhYqqNNXqG1oSb6hPPgVSSU3piqiw/exec",
       MAPS_API_KEY: "AIzaSyAUKZpqTuuS8of7s8b96y9H3B4iEUE9cSc",
       RAZON_SOCIAL: "CREDIBAN PERÚ S.A.C.",
@@ -1770,35 +1776,87 @@
       } catch (e) {}
     }
 
-    function configurarEscudoBotonRetroceso() {
+    function asegurarEscudoHistorial() {
       try { window.history.pushState({ credibanApp: true }, "", window.location.href); } catch (e) {}
+    }
+
+    function configurarEscudoBotonRetroceso() {
+      asegurarEscudoHistorial();
 
       window.addEventListener("popstate", () => {
+        const modalConf = document.getElementById("modalConfirmacionApp");
+        if (modalConf && !modalConf.classList.contains("hidden")) {
+          resolverModalConfirmacion(false);
+          asegurarEscudoHistorial();
+          return;
+        }
+
+        const modalMon = document.getElementById("modalMonitorSistemaJose");
+        if (modalMon && !modalMon.classList.contains("hidden")) {
+          cerrarModalMonitorSistemaJose();
+          asegurarEscudoHistorial();
+          return;
+        }
+
         const modalCam = document.getElementById("modalCamaraViva");
         if (modalCam && !modalCam.classList.contains("hidden")) {
           cerrarCamaraEnVivo();
-          try { window.history.pushState({ credibanApp: true }, "", window.location.href); } catch (e) {}
+          asegurarEscudoHistorial();
           return;
         }
 
         const modalPrev = document.getElementById("modalPreviewFoto");
         if (modalPrev && !modalPrev.classList.contains("hidden")) {
           cerrarModalPreview();
-          try { window.history.pushState({ credibanApp: true }, "", window.location.href); } catch (e) {}
+          asegurarEscudoHistorial();
           mostrarToast("Vista previa cerrada (Tus datos siguen intactos)");
           return;
         }
 
         if (usuarioActivo && pestanaActual !== "MARCAR") {
           cambiarPestana("MARCAR");
-          try { window.history.pushState({ credibanApp: true }, "", window.location.href); } catch (e) {}
+          asegurarEscudoHistorial();
           return;
         }
 
         if (usuarioActivo) {
-          try { window.history.pushState({ credibanApp: true }, "", window.location.href); } catch (e) {}
+          asegurarEscudoHistorial();
           mostrarToast("🔒 App protegida contra cierre accidental. Usa el botón superior derecho para salir.");
+        } else {
+          asegurarEscudoHistorial();
         }
+      });
+
+      // Escudo global anti-pantalla en blanco ante excepciones inesperadas
+      window.addEventListener("error", (ev) => {
+        try {
+          if (typeof registrarErrorClienteMonitor === "function") {
+            registrarErrorClienteMonitor("ADVERTENCIA", "Interfaz", ev && ev.message ? ev.message : "Error de ejecución en pantalla");
+          }
+          if (usuarioActivo) {
+            const appCont = document.getElementById("mainAppContainer");
+            if (appCont && appCont.classList.contains("hidden")) appCont.classList.remove("hidden");
+            const vistas = ["MARCAR", "GESTION", "REPORTE", "RRHH", "GERENCIA", "PERMISOS"];
+            const algunaVisible = vistas.some(v => {
+              const el = document.getElementById(`view_${v}`);
+              return el && !el.classList.contains("hidden");
+            });
+            if (!algunaVisible) {
+              const vMarcar = document.getElementById("view_MARCAR");
+              if (vMarcar) vMarcar.classList.remove("hidden");
+              pestanaActual = "MARCAR";
+            }
+          }
+        } catch (e) {}
+      });
+
+      window.addEventListener("unhandledrejection", (ev) => {
+        try {
+          const msg = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Promesa rechazada";
+          if (typeof registrarErrorClienteMonitor === "function") {
+            registrarErrorClienteMonitor("ADVERTENCIA", "Red / Proceso", msg);
+          }
+        } catch (e) {}
       });
     }
 
@@ -3448,6 +3506,7 @@
 
       renderizarMisRegistrosHoyUsuario();
 
+      asegurarEscudoHistorial();
       cambiarPestana("MARCAR");
       actualizarInterfazMonitorJose();
       cargarAsistenciasDesdeServidor(false);
@@ -3500,19 +3559,29 @@
         }
       });
 
-      if (tabId === "MARCAR") {
-        renderizarMisRegistrosHoyUsuario();
-      } else if (tabId === "REPORTE" || tabId === "GERENCIA") {
-        poblarFiltrosColaboradoresReporte();
-        renderizarReportes();
-      } else if (tabId === "RRHH") {
-        poblarSelectoresFiltroPermisos();
-        renderizarModuloRRHH();
-      } else if (tabId === "PERMISOS") {
-        renderizarPanelPermisos();
-      } else if (tabId === "GESTION") {
-        renderizarGaleriaGestion();
+      try {
+        if (tabId === "MARCAR") {
+          renderizarMisRegistrosHoyUsuario();
+        } else if (tabId === "REPORTE" || tabId === "GERENCIA") {
+          poblarFiltrosColaboradoresReporte();
+          renderizarReportes();
+        } else if (tabId === "RRHH") {
+          poblarSelectoresFiltroPermisos();
+          renderizarModuloRRHH();
+        } else if (tabId === "PERMISOS") {
+          renderizarPanelPermisos();
+        } else if (tabId === "GESTION") {
+          renderizarGaleriaGestion();
+        }
+      } catch (errTab) {
+        if (typeof registrarErrorClienteMonitor === "function") {
+          registrarErrorClienteMonitor("ADVERTENCIA", `Pestaña ${tabId}`, errTab && errTab.message ? errTab.message : "Error al dibujar vista");
+        }
       }
+
+      try {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      } catch (e) {}
     }
 
     function alternarModoPantalla() {
