@@ -252,7 +252,7 @@
     <div class="flex items-center gap-2.5 min-w-0">
       <div class="w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin shrink-0"></div>
       <div class="min-w-0">
-        <p id="bgSyncTitulo" class="text-[11px] font-black text-emerald-300 truncate">☁️ Guardando evidencia en Google Drive...</p>
+        <p id="bgSyncTitulo" class="text-[11px] font-black text-emerald-300 truncate">☁️ Guardando evidencia en la nube...</p>
         <p id="bgSyncSubtitulo" class="text-[10px] font-semibold text-slate-300 truncate">Puedes apagar tu pantalla o salir (Toca aquí para forzar envío)</p>
       </div>
     </div>
@@ -605,7 +605,7 @@
         <div id="notaObligatoriaFotoBox" class="p-2.5 rounded-xl bg-amber-50 border border-amber-300/80 flex items-center gap-2.5">
           <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base shrink-0"></i>
           <p id="notaObligatoriaFotoTexto" class="text-[11px] font-bold text-amber-900 leading-snug">
-            <strong>NOTA OBLIGATORIA:</strong> Fotografía en tiempo real (bloqueada la subida desde galería o almacenamiento interno). Se guarda directo en Google Drive.
+            <strong>NOTA OBLIGATORIA:</strong> Fotografía en tiempo real (bloqueada la subida desde galería o almacenamiento interno). Se guarda de forma segura en la nube corporativa.
           </p>
         </div>
 
@@ -629,7 +629,7 @@
             <h3 class="text-xs font-black uppercase text-[#1B4332]">
               <i class="fa-solid fa-list-check mr-1.5 text-[#59B447]"></i> Mis Marcajes de Hoy (<span id="fechaLocalMisRegistros">--/--/----</span>)
             </h3>
-            <p class="text-[10px] font-semibold text-slate-500">Lectura instantánea en 0.01s • Fotos alojadas en Google Drive</p>
+            <p class="text-[10px] font-semibold text-slate-500">Lectura instantánea en 0.01s • Evidencias alojadas en la nube corporativa</p>
           </div>
           <span id="badgeProgresoDiaUsuario" class="px-2.5 py-1 rounded-full bg-emerald-100 text-[#1B4332] text-[10px] font-black">0 / 4</span>
         </div>
@@ -1144,6 +1144,91 @@
          ======================================================================== -->
     <section id="view_PERMISOS" class="hidden p-3 space-y-3">
 
+      <!-- PANEL GERENCIAL: HORARIOS POR SEDE, TOLERANCIA Y FERIADOS (SINCRONIZADO EN CONFIG_SISTEMA) -->
+      <div class="card-clean p-4 space-y-4 border-l-4 border-l-[#1B4332]">
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-[#1B4332] font-black text-[10px] uppercase">Configuración Operativa por Sede</span>
+            <h2 class="text-base font-black text-slate-800 mt-1">⏰ Horarios de Ingreso, Tolerancia y Feriados</h2>
+            <p class="text-xs text-slate-500">Por defecto todas las sedes comparten el mismo horario con <strong>0 min de tolerancia</strong>, pero puedes personalizar cada sede por separado.</p>
+          </div>
+          <div class="w-full sm:w-auto">
+            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Sede a configurar:</label>
+            <select id="selectSedeConfigHorario" onchange="cargarFormularioHorarioSede()" class="w-full sm:w-56 px-3 py-2 rounded-xl border-2 border-[#1B4332] bg-white text-xs font-black text-[#1B4332] outline-none">
+              <option value="HUACHO">📍 SEDE HUACHO</option>
+              <option value="HUARAZ">📍 SEDE HUARAZ</option>
+              <option value="ICA">📍 SEDE ICA</option>
+              <option value="HUANUCO">📍 SEDE HUANUCO</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Entrada L–V</label>
+            <input id="cfgHoraEntradaLV" type="time" value="08:30" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-black text-slate-800" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Salida L–V</label>
+            <input id="cfgHoraSalidaLV" type="time" value="18:30" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-black text-slate-800" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Entrada Sábado</label>
+            <input id="cfgHoraEntradaSab" type="time" value="09:00" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-black text-slate-800" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Salida Sábado</label>
+            <input id="cfgHoraSalidaSab" type="time" value="13:30" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-black text-slate-800" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-rose-700 mb-1">Tolerancia (min)</label>
+            <input id="cfgToleranciaMin" type="number" min="0" max="60" value="0" class="w-full px-2.5 py-2 rounded-xl border-2 border-rose-200 bg-rose-50/40 text-xs font-black text-rose-800" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Refrigerio (min)</label>
+            <input id="cfgRefrigerioMin" type="number" min="15" max="180" value="60" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-black text-slate-800" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Salida Caja L–V</label>
+            <input id="cfgSalidaCajaLV" type="time" value="19:00" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-black text-slate-800" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Salida Caja Sáb.</label>
+            <input id="cfgSalidaCajaSab" type="time" value="14:00" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-black text-slate-800" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="guardarHorarioSedeGerencia(false)" class="px-3.5 py-2 rounded-xl bg-[#1B4332] hover:bg-[#0F291E] text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar Solo Esta Sede
+          </button>
+          <button type="button" onclick="guardarHorarioSedeGerencia(true)" class="px-3.5 py-2 rounded-xl bg-[#59B447] hover:bg-[#499a39] text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-globe mr-1"></i> Aplicar a Todas las Sedes
+          </button>
+          <span id="resumenHorariosSedesBadge" class="text-[11px] font-bold text-slate-500"></span>
+        </div>
+
+        <!-- FERIADOS NO LABORABLES -->
+        <div class="pt-3 border-t border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-black uppercase text-[#1B4332]"><i class="fa-solid fa-calendar-xmark mr-1.5 text-rose-600"></i> Calendario de Feriados No Laborables (Sin Tardanza)</h3>
+              <p class="text-[10px] font-semibold text-slate-500">En las fechas listadas aquí el sistema no contabiliza tardanzas en ninguna sede.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <input id="inputNuevoFeriadoGerencia" type="date" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800" />
+              <button type="button" onclick="agregarFeriadoGerencia()" class="px-3 py-1.5 rounded-xl bg-[#1B4332] hover:bg-[#0F291E] text-white text-xs font-extrabold cursor-pointer">
+                <i class="fa-solid fa-plus mr-1"></i> Añadir Feriado
+              </button>
+              <button type="button" onclick="restaurarFeriadosBaseGerencia()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer" title="Restaurar feriados nacionales del Perú 2026">
+                🔄 Base 2026
+              </button>
+            </div>
+          </div>
+          <div id="listaFeriadosGerencia" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
       <div class="card-clean p-4 space-y-3 border-l-4 border-l-amber-500">
         <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
@@ -1154,7 +1239,7 @@
               </span>
             </div>
             <h2 class="text-base font-black text-slate-800 mt-1">📷 ¿Qué Registros Llevan Foto y Cuáles Solo Hora + GPS?</h2>
-            <p class="text-xs text-slate-500">Todas las fotografías se alojan de forma ligera en <strong>Google Drive</strong> para máxima velocidad de lectura.</p>
+            <p class="text-xs text-slate-500">Todas las fotografías se alojan de forma ligera en la <strong>nube corporativa</strong> para máxima velocidad de lectura.</p>
           </div>
 
           <div class="w-full sm:w-auto">
@@ -1341,7 +1426,7 @@
           <i class="fa-solid fa-check-double mr-1"></i> Marcar Revisados
         </button>
         <button type="button" onclick="ejecutarRespaldoMensualDesdeMonitorJose()" id="btnRespaldoMensualJose" class="col-span-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black btn-active-scale">
-          <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Generar Respaldo Mensual en Drive Ahora (Cierre Mes Anterior)
+          <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Generar Respaldo Mensual en la Nube Ahora (Cierre Mes Anterior)
         </button>
       </div>
     </div>
@@ -1412,7 +1497,7 @@
       <div class="p-3 bg-slate-900 flex flex-col items-center justify-center min-h-[260px]">
         <img id="imgPreviewResultado" src="" alt="Evidencia Fotográfica CREDIBAN" class="max-h-[62vh] w-auto rounded-xl shadow-lg border border-white/15 object-contain" />
         <a id="linkAbrirFotoDrive" href="#" target="_blank" class="hidden mt-2 text-[11px] font-extrabold text-emerald-300 underline">
-          <i class="fa-solid fa-up-right-from-square mr-1"></i> Abrir imagen alojada en Google Drive
+          <i class="fa-solid fa-up-right-from-square mr-1"></i> Abrir evidencia en tamaño completo
         </a>
       </div>
 
@@ -1422,7 +1507,7 @@
             <i class="fa-solid fa-camera-rotate mr-1"></i> Volver a Tomar
           </button>
           <button type="button" id="btnConfirmarAsistencia" onclick="confirmarYSubirAsistencia()" class="py-3 rounded-xl bg-[#59B447] hover:bg-[#4ea33d] text-white font-black text-xs uppercase shadow-lg shadow-[#59B447]/30">
-            <i class="fa-solid fa-bolt mr-1"></i> Confirmar (Subir a Drive)
+            <i class="fa-solid fa-bolt mr-1"></i> Confirmar y Guardar
           </button>
         </div>
 
@@ -1479,12 +1564,19 @@
 
     let SEDES_HABILITADAS = ["HUACHO", "HUARAZ", "ICA", "HUANUCO"];
     let PARAMETROS_SEDES = {
-      "HUACHO":  { estado: "HABILITADO", diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"], entradaLV: "08:30", salidaLV: "18:30", entradaSab: "09:00", salidaSab: "13:30", toleranciaMin: 10, refrigerioMin: 60, salidaCajaLV: "19:00", salidaCajaSab: "14:00" },
-      "HUARAZ":  { estado: "HABILITADO", diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"], entradaLV: "08:30", salidaLV: "18:30", entradaSab: "09:00", salidaSab: "13:30", toleranciaMin: 10, refrigerioMin: 60, salidaCajaLV: "19:00", salidaCajaSab: "14:00" },
-      "ICA":     { estado: "HABILITADO", diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"], entradaLV: "08:30", salidaLV: "18:30", entradaSab: "09:00", salidaSab: "13:30", toleranciaMin: 10, refrigerioMin: 60, salidaCajaLV: "19:00", salidaCajaSab: "14:00" },
-      "HUANUCO": { estado: "HABILITADO", diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"], entradaLV: "08:30", salidaLV: "18:30", entradaSab: "09:00", salidaSab: "13:30", toleranciaMin: 10, refrigerioMin: 60, salidaCajaLV: "19:00", salidaCajaSab: "14:00" }
+      "HUACHO":  { estado: "HABILITADO", diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"], entradaLV: "08:30", salidaLV: "18:30", entradaSab: "09:00", salidaSab: "13:30", toleranciaMin: 0, refrigerioMin: 60, salidaCajaLV: "19:00", salidaCajaSab: "14:00" },
+      "HUARAZ":  { estado: "HABILITADO", diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"], entradaLV: "08:30", salidaLV: "18:30", entradaSab: "09:00", salidaSab: "13:30", toleranciaMin: 0, refrigerioMin: 60, salidaCajaLV: "19:00", salidaCajaSab: "14:00" },
+      "ICA":     { estado: "HABILITADO", diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"], entradaLV: "08:30", salidaLV: "18:30", entradaSab: "09:00", salidaSab: "13:30", toleranciaMin: 0, refrigerioMin: 60, salidaCajaLV: "19:00", salidaCajaSab: "14:00" },
+      "HUANUCO": { estado: "HABILITADO", diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"], entradaLV: "08:30", salidaLV: "18:30", entradaSab: "09:00", salidaSab: "13:30", toleranciaMin: 0, refrigerioMin: 60, salidaCajaLV: "19:00", salidaCajaSab: "14:00" }
     };
-    let FERIADOS_NO_LABORABLES = [];
+    const FERIADOS_BASE_PERU_2026 = [
+      "2026-01-01", "2026-04-02", "2026-04-03", "2026-05-01",
+      "2026-06-07", "2026-06-29", "2026-07-23", "2026-07-28",
+      "2026-07-29", "2026-08-06", "2026-08-30", "2026-10-08",
+      "2026-11-01", "2026-12-08", "2026-12-09", "2026-12-25"
+    ];
+    let FERIADOS_NO_LABORABLES = [...FERIADOS_BASE_PERU_2026];
+    let feriadosPersonalizadosFlag = false;
 
     // Utilidades de sanitización, normalización de sede/fecha y modal in-page
     function escaparHtml(texto) {
@@ -2339,6 +2431,25 @@
           mapaDelegadosSede = cfg.delegados;
           try { localStorage.setItem("crediban_delegados_sede_v12", JSON.stringify(mapaDelegadosSede)); } catch (e) {}
         }
+        if (cfg.horariosPorSede && typeof cfg.horariosPorSede === "object") {
+          Object.keys(cfg.horariosPorSede).forEach(k => {
+            const sedeKey = normalizarTextoSede(k);
+            if (!sedeKey) return;
+            const base = PARAMETROS_SEDES[sedeKey] || { estado: "HABILITADO", diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"], entradaLV: "08:30", salidaLV: "18:30", entradaSab: "09:00", salidaSab: "13:30", toleranciaMin: 0, refrigerioMin: 60, salidaCajaLV: "19:00", salidaCajaSab: "14:00" };
+            PARAMETROS_SEDES[sedeKey] = Object.assign({}, base, cfg.horariosPorSede[k]);
+          });
+        }
+        if (cfg.feriadosPersonalizados || (Array.isArray(cfg.feriados) && cfg.feriados.length > 0)) {
+          feriadosPersonalizadosFlag = true;
+          FERIADOS_NO_LABORABLES = [...new Set((cfg.feriados || []).map(normalizarFechaIsoRegistro).filter(Boolean))].sort();
+        }
+        try {
+          localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({
+            sedesHabilitadas: SEDES_HABILITADAS,
+            reglasPorSede: PARAMETROS_SEDES,
+            feriados: FERIADOS_NO_LABORABLES
+          }));
+        } catch (e) {}
         actualizarBotonAccionSegunConfigFoto();
         if (usuarioActivo) {
           actualizarVisibilidadPestanasPorRol();
@@ -2434,7 +2545,7 @@
             salidaLV: normalizarHoraTexto(item.salidaLV || item.Hora_Salida_LV || item.horaSalida || "18:30", "18:30"),
             entradaSab: normalizarHoraTexto(item.entradaSab || item.Hora_Entrada_Sab || "09:00", "09:00"),
             salidaSab: normalizarHoraTexto(item.salidaSab || item.Hora_Salida_Sab || "13:30", "13:30"),
-            toleranciaMin: isNaN(Number(item.toleranciaMin ?? item.Tolerancia_Min ?? item.tolerancia ?? 10)) ? 10 : Number(item.toleranciaMin ?? item.Tolerancia_Min ?? item.tolerancia ?? 10),
+            toleranciaMin: isNaN(Number(item.toleranciaMin ?? item.Tolerancia_Min ?? item.tolerancia ?? 0)) ? 0 : Number(item.toleranciaMin ?? item.Tolerancia_Min ?? item.tolerancia ?? 0),
             refrigerioMin: Number(item.refrigerioMin ?? item.Refrigerio_Min ?? item.refrigerio ?? 60) || 60,
             salidaCajaLV: normalizarHoraTexto(item.salidaCajaLV || item.Salida_Caja_LV || "19:00", "19:00"),
             salidaCajaSab: normalizarHoraTexto(item.salidaCajaSab || item.Salida_Caja_Sab || "14:00", "14:00")
@@ -2457,7 +2568,7 @@
               salidaLV: normalizarHoraTexto(row.Hora_Salida_LV || row.salidaLV || "18:30", "18:30"),
               entradaSab: normalizarHoraTexto(row.Hora_Entrada_Sab || row.entradaSab || "09:00", "09:00"),
               salidaSab: normalizarHoraTexto(row.Hora_Salida_Sab || row.salidaSab || "13:30", "13:30"),
-              toleranciaMin: isNaN(Number(row.Tolerancia_Min ?? row.toleranciaMin ?? 10)) ? 10 : Number(row.Tolerancia_Min ?? row.toleranciaMin ?? 10),
+              toleranciaMin: isNaN(Number(row.Tolerancia_Min ?? row.toleranciaMin ?? 0)) ? 0 : Number(row.Tolerancia_Min ?? row.toleranciaMin ?? 0),
               refrigerioMin: Number(row.Refrigerio_Min ?? row.refrigerioMin ?? 60) || 60,
               salidaCajaLV: normalizarHoraTexto(row.Salida_Caja_LV || row.salidaCajaLV || "19:00", "19:00"),
               salidaCajaSab: normalizarHoraTexto(row.Salida_Caja_Sab || row.salidaCajaSab || "14:00", "14:00")
@@ -2611,7 +2722,10 @@
         autor: usuarioActivo.nombre,
         permisos: mapaPermisosAsistencia,
         fotos: mapaConfigFotosPorSede,
-        delegados: mapaDelegadosSede
+        delegados: mapaDelegadosSede,
+        horariosPorSede: PARAMETROS_SEDES,
+        feriados: FERIADOS_NO_LABORABLES,
+        feriadosPersonalizados: feriadosPersonalizadosFlag
       };
 
       try {
@@ -2726,7 +2840,7 @@
         : (esCajero ? (regla.salidaCajaLV || "19:00") : (regla.salidaLV || "18:30"));
 
       const partes = String(horaSalidaStr).split(":").map(Number);
-      const minSalidaOficial = (partes[0] || 18) * 60 + (partes[1] || 30);
+      const minSalidaOficial = (isNaN(partes[0]) ? 18 : partes[0]) * 60 + (isNaN(partes[1]) ? 0 : partes[1]);
       const minActuales = fechaObj.getHours() * 60 + fechaObj.getMinutes();
 
       return minActuales > minSalidaOficial ? (minActuales - minSalidaOficial) : 0;
@@ -2738,7 +2852,7 @@
       const hoyIso = obtenerFechaLocalIso(fechaObj);
       if (FERIADOS_NO_LABORABLES.includes(hoyIso)) return 0;
 
-      const regla = PARAMETROS_SEDES[sede] || { entradaLV: "08:30", entradaSab: "09:00", toleranciaMin: 10 };
+      const regla = PARAMETROS_SEDES[sede] || { entradaLV: "08:30", entradaSab: "09:00", toleranciaMin: 0 };
       const esSabado = (fechaObj.getDay() === 6);
       const horaEntradaStr = esSabado ? (regla.entradaSab || "09:00") : (regla.entradaLV || "08:30");
       const partes = String(horaEntradaStr).split(":").map(Number);
@@ -2834,7 +2948,7 @@
       actualizarBotonAccionSegunConfigFoto();
       sincronizarConfigGerencialEnNube();
 
-      const nuevoEstadoTxt = nuevoValor ? "📸 Con Foto en Drive" : "⚡ Solo Hora + Ubicación GPS (Sin Foto)";
+      const nuevoEstadoTxt = nuevoValor ? "📸 Con Foto Obligatoria" : "⚡ Solo Hora + Ubicación GPS (Sin Foto)";
       mostrarToast(`${ambitoSede} • ${tipoMarcaje}: ${nuevoEstadoTxt}`);
     }
 
@@ -2858,11 +2972,11 @@
             <div>
               <div class="flex items-center justify-between gap-1 mb-1">
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase ${pideFoto ? 'bg-[#59B447] text-white' : 'bg-amber-500 text-slate-950'}">
-                  ${pideFoto ? '📸 CON FOTO (DRIVE)' : '⚡ SIN FOTO (SOLO GPS)'}
+                  ${pideFoto ? '📸 CON FOTO' : '⚡ SIN FOTO (SOLO GPS)'}
                 </span>
               </div>
               <h4 class="text-xs font-black text-slate-900 mt-1"><i class="fa-solid ${t.icono} mr-1 text-[#1B4332]"></i>${t.titulo}</h4>
-              <p class="text-[10px] font-semibold text-slate-600 mt-0.5">${pideFoto ? 'Sube foto ligera a Google Drive' : 'Registra al instante Hora + Dirección Exacta'}</p>
+              <p class="text-[10px] font-semibold text-slate-600 mt-0.5">${pideFoto ? 'Guarda fotografía ligera en la nube' : 'Registra al instante Hora + Dirección Exacta'}</p>
             </div>
 
             <button
@@ -2890,10 +3004,10 @@
       if (!badge || !btnCamViva || !btnSinFoto) return;
 
       if (pideFoto) {
-        badge.textContent = "📸 Cámara en Vivo (Drive)";
+        badge.textContent = "📸 Cámara en Vivo";
         badge.className = "px-2 py-0.5 rounded-md bg-emerald-50 text-[#1B4332] border border-emerald-200 text-[10px] font-black uppercase";
         notaBox.className = "p-2.5 rounded-xl bg-amber-50 border border-amber-300/80 flex items-center gap-2.5";
-        notaTxt.innerHTML = `<strong>NOTA OBLIGATORIA:</strong> Fotografía en tiempo real (bloqueada la subida desde galería). Se aloja en Google Drive para máxima velocidad.`;
+        notaTxt.innerHTML = `<strong>NOTA OBLIGATORIA:</strong> Fotografía en tiempo real (bloqueada la subida desde galería). Se aloja de forma segura en la nube corporativa.`;
         txtLabelFoto.textContent = `Tomar Foto en Vivo (${tipoMarcajeSeleccionado})`;
         btnCamViva.classList.remove("hidden");
         btnSinFoto.classList.add("hidden");
@@ -2921,7 +3035,7 @@
         if (titEl) {
           titEl.textContent = errorMsg
             ? `⚠️ Reintentando envío protegido (${colaEnvioSegundoPlano.length} pend.)`
-            : "☁️ Guardando evidencia en Google Drive...";
+            : "☁️ Guardando evidencia en la nube...";
         }
         if (subEl) {
           subEl.textContent = errorMsg
@@ -2964,7 +3078,7 @@
       } catch (e) {}
 
       actualizarBannerSegundoPlano();
-      mostrarToast(`✅ ${registroLocal.tipo} registrada • Subiendo foto a Google Drive...`);
+      mostrarToast(`✅ ${registroLocal.tipo} registrada • Sincronizando evidencia...`);
 
       procesarColaSegundoPlano();
     }
@@ -3051,10 +3165,10 @@
           ultimoErrorCola = "";
           actualizarBannerSegundoPlano();
           if (resultadoJson.advertenciaFoto) {
-            registrarErrorClienteMonitor("ADVERTENCIA", "Subida de foto a Drive", "Marcaje guardado en hoja pero falló la subida de foto a Google Drive.");
-            mostrarToast("⚠️ Asistencia guardada (aviso: error temporal al subir foto a Drive)");
+            registrarErrorClienteMonitor("ADVERTENCIA", "Subida de foto a la nube", "Marcaje guardado pero falló la subida de foto a la nube.");
+            mostrarToast("⚠️ Asistencia guardada (aviso: error temporal al sincronizar foto)");
           } else {
-            mostrarToast("☁️ Asistencia y foto en Google Drive sincronizadas");
+            mostrarToast("☁️ Asistencia y evidencia sincronizadas");
           }
           actualizarInterfazMonitorJose();
         } catch (err) {
@@ -3183,7 +3297,7 @@
                 <i class="fa-solid fa-circle-check text-[#59B447] text-xs"></i>
               </div>
               <p class="text-[11px] font-black text-[#1B4332] mt-1">${escaparHtml(regEncontrado.horaTexto)}</p>
-              <span class="text-[9px] font-bold text-emerald-700">${regEncontrado.sincronizadoNube === false ? '☁️ Subiendo a Drive...' : '✓ En Drive'}</span>
+              <span class="text-[9px] font-bold text-emerald-700">${regEncontrado.sincronizadoNube === false ? '☁️ Sincronizando...' : '✓ Sincronizado'}</span>
             </div>`;
         } else {
           if (subBtnEl) {
@@ -3353,7 +3467,140 @@
       }
     }
 
+    function poblarSelectSedesConfigHorario() {
+      const sel = document.getElementById("selectSedeConfigHorario");
+      if (!sel) return;
+      const actual = sel.value || (SEDES_HABILITADAS[0] || "HUACHO");
+      const sedesLista = [...new Set([...(SEDES_HABILITADAS || []), ...Object.keys(PARAMETROS_SEDES || {})])].filter(Boolean);
+      sel.innerHTML = sedesLista.map(s => `<option value="${escaparHtml(s)}">📍 SEDE ${escaparHtml(s)}</option>`).join("");
+      sel.value = sedesLista.includes(actual) ? actual : (sedesLista[0] || "HUACHO");
+    }
+
+    function cargarFormularioHorarioSede() {
+      const sel = document.getElementById("selectSedeConfigHorario");
+      const sede = normalizarTextoSede(sel ? sel.value : "HUACHO") || "HUACHO";
+      const regla = PARAMETROS_SEDES[sede] || { entradaLV: "08:30", salidaLV: "18:30", entradaSab: "09:00", salidaSab: "13:30", toleranciaMin: 0, refrigerioMin: 60, salidaCajaLV: "19:00", salidaCajaSab: "14:00" };
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal("cfgHoraEntradaLV", regla.entradaLV || "08:30");
+      setVal("cfgHoraSalidaLV", regla.salidaLV || "18:30");
+      setVal("cfgHoraEntradaSab", regla.entradaSab || "09:00");
+      setVal("cfgHoraSalidaSab", regla.salidaSab || "13:30");
+      setVal("cfgToleranciaMin", isNaN(Number(regla.toleranciaMin)) ? 0 : Number(regla.toleranciaMin));
+      setVal("cfgRefrigerioMin", isNaN(Number(regla.refrigerioMin)) ? 60 : Number(regla.refrigerioMin));
+      setVal("cfgSalidaCajaLV", regla.salidaCajaLV || "19:00");
+      setVal("cfgSalidaCajaSab", regla.salidaCajaSab || "14:00");
+
+      const badge = document.getElementById("resumenHorariosSedesBadge");
+      if (badge) {
+        const tolVal = isNaN(Number(regla.toleranciaMin)) ? 0 : Number(regla.toleranciaMin);
+        badge.textContent = `${sede}: L-V ${regla.entradaLV || '08:30'}-${regla.salidaLV || '18:30'} • Sáb ${regla.entradaSab || '09:00'}-${regla.salidaSab || '13:30'} • Tol. ${tolVal}m`;
+      }
+    }
+
+    function guardarHorarioSedeGerencia(aplicarATodas = false) {
+      if (!esUsuarioGerente(usuarioActivo)) return;
+      const sel = document.getElementById("selectSedeConfigHorario");
+      const sedeSel = normalizarTextoSede(sel ? sel.value : "HUACHO") || "HUACHO";
+
+      const tolNum = parseInt(document.getElementById("cfgToleranciaMin")?.value ?? "0", 10);
+      const refriNum = parseInt(document.getElementById("cfgRefrigerioMin")?.value ?? "60", 10);
+
+      const nuevaReglaParcial = {
+        entradaLV: document.getElementById("cfgHoraEntradaLV")?.value || "08:30",
+        salidaLV: document.getElementById("cfgHoraSalidaLV")?.value || "18:30",
+        entradaSab: document.getElementById("cfgHoraEntradaSab")?.value || "09:00",
+        salidaSab: document.getElementById("cfgHoraSalidaSab")?.value || "13:30",
+        toleranciaMin: isNaN(tolNum) ? 0 : Math.max(0, Math.min(60, tolNum)),
+        refrigerioMin: isNaN(refriNum) ? 60 : Math.max(15, Math.min(180, refriNum)),
+        salidaCajaLV: document.getElementById("cfgSalidaCajaLV")?.value || "19:00",
+        salidaCajaSab: document.getElementById("cfgSalidaCajaSab")?.value || "14:00"
+      };
+
+      const destinos = aplicarATodas
+        ? [...new Set([...(SEDES_HABILITADAS || []), ...Object.keys(PARAMETROS_SEDES || {})])].filter(Boolean)
+        : [sedeSel];
+
+      destinos.forEach(s => {
+        const base = PARAMETROS_SEDES[s] || { estado: "HABILITADO", diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"] };
+        PARAMETROS_SEDES[s] = Object.assign({}, base, nuevaReglaParcial);
+      });
+
+      try {
+        localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({
+          sedesHabilitadas: SEDES_HABILITADAS,
+          reglasPorSede: PARAMETROS_SEDES,
+          feriados: FERIADOS_NO_LABORABLES
+        }));
+      } catch (e) {}
+
+      cargarFormularioHorarioSede();
+      if (typeof actualizarTextoHorarioSede === "function") actualizarTextoHorarioSede();
+      sincronizarConfigGerencialEnNube();
+      mostrarToast(aplicarATodas
+        ? `✅ Horario y tolerancia (${nuevaReglaParcial.toleranciaMin} min) aplicados a TODAS las sedes`
+        : `✅ Horario y tolerancia (${nuevaReglaParcial.toleranciaMin} min) guardados para ${sedeSel}`);
+    }
+
+    function renderizarFeriadosGerencia() {
+      const cont = document.getElementById("listaFeriadosGerencia");
+      if (!cont) return;
+      const ordenados = [...new Set((FERIADOS_NO_LABORABLES || []).map(normalizarFechaIsoRegistro).filter(Boolean))].sort();
+      FERIADOS_NO_LABORABLES = ordenados;
+      if (ordenados.length === 0) {
+        cont.innerHTML = `<span class="text-xs font-semibold text-slate-400">Sin feriados configurados.</span>`;
+        return;
+      }
+      cont.innerHTML = ordenados.map(f => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-extrabold">
+          <span>📅 ${escaparHtml(f)}</span>
+          <button type="button" onclick="eliminarFeriadoGerencia('${escaparAttrJs(f)}')" class="w-4 h-4 rounded-full bg-rose-200/80 hover:bg-rose-600 hover:text-white flex items-center justify-center text-[10px] font-black transition cursor-pointer" title="Quitar feriado">&times;</button>
+        </span>`).join("");
+    }
+
+    function agregarFeriadoGerencia() {
+      if (!esUsuarioGerente(usuarioActivo)) return;
+      const inp = document.getElementById("inputNuevoFeriadoGerencia");
+      const fecha = normalizarFechaIsoRegistro(inp ? inp.value : "");
+      if (!fecha) {
+        mostrarToast("Selecciona una fecha válida para añadir como feriado.");
+        return;
+      }
+      if (!FERIADOS_NO_LABORABLES.includes(fecha)) {
+        FERIADOS_NO_LABORABLES.push(fecha);
+        FERIADOS_NO_LABORABLES.sort();
+      }
+      feriadosPersonalizadosFlag = true;
+      try { localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({ sedesHabilitadas: SEDES_HABILITADAS, reglasPorSede: PARAMETROS_SEDES, feriados: FERIADOS_NO_LABORABLES })); } catch (e) {}
+      if (inp) inp.value = "";
+      renderizarFeriadosGerencia();
+      sincronizarConfigGerencialEnNube();
+      mostrarToast(`✅ Feriado ${fecha} añadido y sincronizado`);
+    }
+
+    function eliminarFeriadoGerencia(fechaIso) {
+      if (!esUsuarioGerente(usuarioActivo)) return;
+      FERIADOS_NO_LABORABLES = (FERIADOS_NO_LABORABLES || []).filter(f => f !== fechaIso);
+      feriadosPersonalizadosFlag = true;
+      try { localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({ sedesHabilitadas: SEDES_HABILITADAS, reglasPorSede: PARAMETROS_SEDES, feriados: FERIADOS_NO_LABORABLES })); } catch (e) {}
+      renderizarFeriadosGerencia();
+      sincronizarConfigGerencialEnNube();
+      mostrarToast(`🗑️ Feriado ${fechaIso} eliminado y sincronizado`);
+    }
+
+    function restaurarFeriadosBaseGerencia() {
+      if (!esUsuarioGerente(usuarioActivo)) return;
+      FERIADOS_NO_LABORABLES = [...FERIADOS_BASE_PERU_2026];
+      feriadosPersonalizadosFlag = true;
+      try { localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({ sedesHabilitadas: SEDES_HABILITADAS, reglasPorSede: PARAMETROS_SEDES, feriados: FERIADOS_NO_LABORABLES })); } catch (e) {}
+      renderizarFeriadosGerencia();
+      sincronizarConfigGerencialEnNube();
+      mostrarToast("🔄 Calendario base de feriados Perú 2026 restaurado");
+    }
+
     function renderizarPanelPermisos() {
+      poblarSelectSedesConfigHorario();
+      cargarFormularioHorarioSede();
+      renderizarFeriadosGerencia();
       if (!esUsuarioGerente(usuarioActivo)) return;
       poblarSelectoresFiltroPermisos();
       renderizarPanelConfigFotos();
@@ -3585,7 +3832,7 @@
 
     async function confirmarCerrarSesion() {
       const msgPend = colaEnvioSegundoPlano.length > 0
-        ? `⚠️ Tienes ${colaEnvioSegundoPlano.length} marcaje(s) pendiente(s) de subir a Google Drive. ¿Deseas cerrar sesión de todas formas?`
+        ? `⚠️ Tienes ${colaEnvioSegundoPlano.length} marcaje(s) pendiente(s) de sincronizar con el servidor. ¿Deseas cerrar sesión de todas formas?`
         : "¿Deseas cerrar tu sesión en este dispositivo?";
       const ok = await pedirConfirmacionModal(msgPend, "Cerrar Sesión");
       if (!ok) return;
@@ -5341,7 +5588,7 @@
         let data = null;
         try { data = JSON.parse(textResp); } catch (e) {}
         if (!data) {
-          throw new Error("El servidor devolvió una respuesta no JSON (posible página de error o permiso de Google Apps Script).");
+          throw new Error("El servidor devolvió una respuesta inesperada. Intenta nuevamente en unos segundos.");
         }
 
         if (data && (data.code === "AUTH_REQUIRED" || data.code === "SESSION_REVOKED")) {
@@ -5806,7 +6053,7 @@
               <div class="flex flex-col items-end gap-1.5 shrink-0">
                 ${r.linkMapa ? `<a href="${escaparHtml(r.linkMapa)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-extrabold"><i class="fa-solid fa-map mr-1"></i>Mapa</a>` : ''}
                 ${tieneFoto
-                  ? `<button type="button" onclick="verFotoDeRegistro(${idx})" class="px-2.5 py-1 rounded-lg bg-[#59B447] text-white text-[10px] font-extrabold"><i class="fa-solid fa-image mr-1"></i>Drive</button>`
+                  ? `<button type="button" onclick="verFotoDeRegistro(${idx})" class="px-2.5 py-1 rounded-lg bg-[#59B447] text-white text-[10px] font-extrabold"><i class="fa-solid fa-image mr-1"></i>Ver Foto</button>`
                   : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[9px] font-bold">⚡ Solo GPS</span>`}
               </div>
             </div>`;
@@ -5830,7 +6077,7 @@
             <td class="p-2.5 font-bold ${extras > 0 ? 'text-blue-600' : 'text-slate-400'}">${aplicaHorasExtrasPorRol(r.rol) ? (extras > 0 ? '+' + extras + ' min' : '0 min') : 'No aplica'}</td>
             <td class="p-2.5 max-w-[230px] truncate" title="${escaparHtml(r.direccion)}">${escaparHtml(r.direccion)}</td>
             <td class="p-2.5 text-center">
-              ${tieneFoto ? `<button type="button" onclick="verFotoDeRegistro(${idx})" class="px-2.5 py-1 rounded bg-emerald-100 text-[#1B4332] font-bold text-xs">Ver Drive</button>` : '<span class="text-[10px] text-slate-400 font-bold">GPS</span>'}
+              ${tieneFoto ? `<button type="button" onclick="verFotoDeRegistro(${idx})" class="px-2.5 py-1 rounded bg-emerald-100 text-[#1B4332] font-bold text-xs">Ver Foto</button>` : '<span class="text-[10px] text-slate-400 font-bold">GPS</span>'}
             </td>
           </tr>`;
       }).join("");
@@ -5846,6 +6093,8 @@
       if (!reg) return;
       const urlImagen = reg.linkFotoOriginal || reg.fotoUrl || "";
       abrirModalPreview(urlImagen, "LECTURA", urlImagen);
+      const badgePrev = document.getElementById("previewModoBadge");
+      if (badgePrev) badgePrev.textContent = "VISOR DE EVIDENCIA CORPORATIVA";
     }
 
     function renderizarResumenGerencialSedes() {
@@ -5919,7 +6168,7 @@
         if (!entradaHoy) {
           const ahora = new Date();
           const partes = String(horaOficial).split(":").map(Number);
-          const tolSedeVal = isNaN(Number(reglaSede.toleranciaMin)) ? 10 : Number(reglaSede.toleranciaMin);
+          const tolSedeVal = isNaN(Number(reglaSede.toleranciaMin)) ? 0 : Number(reglaSede.toleranciaMin);
           const minLimite = (isNaN(partes[0]) ? 8 : partes[0]) * 60 + (isNaN(partes[1]) ? 0 : partes[1]) + tolSedeVal;
           const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
           modoEfectivo = (minAhora > minLimite) ? "TARDE_SIN_MARCAR" : "POR_LLEGAR";
@@ -5954,7 +6203,7 @@
 
       const sedeActual = obtenerSedeSeleccionadaRRHH();
       const hoyIso = obtenerFechaLocalIso();
-      const reglaSede = PARAMETROS_SEDES[sedeActual] || { entradaLV: "08:30", salidaLV: "18:30", toleranciaMin: 10, refrigerioMin: 60 };
+      const reglaSede = PARAMETROS_SEDES[sedeActual] || { entradaLV: "08:30", salidaLV: "18:30", toleranciaMin: 0, refrigerioMin: 60 };
       const plantillaModo = document.getElementById("rrhhPlantillaAvisoSelect")?.value || "AUTO";
 
       const badgeRol = document.getElementById("badgeRolControlRRHH");
@@ -7249,7 +7498,7 @@
       const btn = document.getElementById("btnRespaldoMensualJose");
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Generando respaldo en Drive...';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Generando respaldo en la nube...';
       }
       try {
         const token = obtenerTokenSesion();
@@ -7268,15 +7517,15 @@
         }
         const r = data.respaldo;
         mostrarToast(r.yaExistia
-          ? `ℹ️ El respaldo de ${r.mes} ya existía en Google Drive`
-          : `✅ Respaldo ${r.mes} guardado en Drive (${r.registrosRespaldados} registros)`);
+          ? `ℹ️ El respaldo de ${r.mes} ya existía en la nube`
+          : `✅ Respaldo ${r.mes} guardado en la nube (${r.registrosRespaldados} registros)`);
       } catch (err) {
-        registrarErrorClienteMonitor("CRITICO", "Respaldo mensual Drive", err && err.message ? err.message : "Error de conexión");
-        mostrarToast("❌ Error al generar el respaldo mensual en Drive");
+        registrarErrorClienteMonitor("CRITICO", "Respaldo mensual en la nube", err && err.message ? err.message : "Error de conexión");
+        mostrarToast("❌ Error al generar el respaldo mensual en la nube");
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Generar Respaldo Mensual en Drive Ahora (Cierre Mes Anterior)';
+          btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Generar Respaldo Mensual en la Nube Ahora (Cierre Mes Anterior)';
         }
       }
     }
