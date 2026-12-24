@@ -1811,7 +1811,7 @@
 
     // Recuperar caché local de parámetros del Script de Usuarios para arranque en 0.01s
     try {
-      const cacheParam = localStorage.getItem("crediban_parametros_usuarios_v12");
+      const cacheParam = localStorage.getItem("crediban_parametros_usuarios_v14");
       if (cacheParam) {
         const p = JSON.parse(cacheParam);
         if (Array.isArray(p.sedesHabilitadas) && p.sedesHabilitadas.length > 0) {
@@ -2444,7 +2444,7 @@
           FERIADOS_NO_LABORABLES = [...new Set((cfg.feriados || []).map(normalizarFechaIsoRegistro).filter(Boolean))].sort();
         }
         try {
-          localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({
+          localStorage.setItem("crediban_parametros_usuarios_v14", JSON.stringify({
             sedesHabilitadas: SEDES_HABILITADAS,
             reglasPorSede: PARAMETROS_SEDES,
             feriados: FERIADOS_NO_LABORABLES
@@ -2545,7 +2545,7 @@
             salidaLV: normalizarHoraTexto(item.salidaLV || item.Hora_Salida_LV || item.horaSalida || "18:30", "18:30"),
             entradaSab: normalizarHoraTexto(item.entradaSab || item.Hora_Entrada_Sab || "09:00", "09:00"),
             salidaSab: normalizarHoraTexto(item.salidaSab || item.Hora_Salida_Sab || "13:30", "13:30"),
-            toleranciaMin: isNaN(Number(item.toleranciaMin ?? item.Tolerancia_Min ?? item.tolerancia ?? 0)) ? 0 : Number(item.toleranciaMin ?? item.Tolerancia_Min ?? item.tolerancia ?? 0),
+            toleranciaMin: 0,
             refrigerioMin: Number(item.refrigerioMin ?? item.Refrigerio_Min ?? item.refrigerio ?? 60) || 60,
             salidaCajaLV: normalizarHoraTexto(item.salidaCajaLV || item.Salida_Caja_LV || "19:00", "19:00"),
             salidaCajaSab: normalizarHoraTexto(item.salidaCajaSab || item.Salida_Caja_Sab || "14:00", "14:00")
@@ -2568,7 +2568,7 @@
               salidaLV: normalizarHoraTexto(row.Hora_Salida_LV || row.salidaLV || "18:30", "18:30"),
               entradaSab: normalizarHoraTexto(row.Hora_Entrada_Sab || row.entradaSab || "09:00", "09:00"),
               salidaSab: normalizarHoraTexto(row.Hora_Salida_Sab || row.salidaSab || "13:30", "13:30"),
-              toleranciaMin: isNaN(Number(row.Tolerancia_Min ?? row.toleranciaMin ?? 0)) ? 0 : Number(row.Tolerancia_Min ?? row.toleranciaMin ?? 0),
+              toleranciaMin: 0,
               refrigerioMin: Number(row.Refrigerio_Min ?? row.refrigerioMin ?? 60) || 60,
               salidaCajaLV: normalizarHoraTexto(row.Salida_Caja_LV || row.salidaCajaLV || "19:00", "19:00"),
               salidaCajaSab: normalizarHoraTexto(row.Salida_Caja_Sab || row.salidaCajaSab || "14:00", "14:00")
@@ -2615,7 +2615,7 @@
       }
 
       try {
-        localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({
+        localStorage.setItem("crediban_parametros_usuarios_v14", JSON.stringify({
           sedesHabilitadas: SEDES_HABILITADAS,
           reglasPorSede: PARAMETROS_SEDES,
           feriados: FERIADOS_NO_LABORABLES
@@ -3526,7 +3526,7 @@
       });
 
       try {
-        localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({
+        localStorage.setItem("crediban_parametros_usuarios_v14", JSON.stringify({
           sedesHabilitadas: SEDES_HABILITADAS,
           reglasPorSede: PARAMETROS_SEDES,
           feriados: FERIADOS_NO_LABORABLES
@@ -3570,7 +3570,7 @@
         FERIADOS_NO_LABORABLES.sort();
       }
       feriadosPersonalizadosFlag = true;
-      try { localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({ sedesHabilitadas: SEDES_HABILITADAS, reglasPorSede: PARAMETROS_SEDES, feriados: FERIADOS_NO_LABORABLES })); } catch (e) {}
+      try { localStorage.setItem("crediban_parametros_usuarios_v14", JSON.stringify({ sedesHabilitadas: SEDES_HABILITADAS, reglasPorSede: PARAMETROS_SEDES, feriados: FERIADOS_NO_LABORABLES })); } catch (e) {}
       if (inp) inp.value = "";
       renderizarFeriadosGerencia();
       sincronizarConfigGerencialEnNube();
@@ -3581,7 +3581,7 @@
       if (!esUsuarioGerente(usuarioActivo)) return;
       FERIADOS_NO_LABORABLES = (FERIADOS_NO_LABORABLES || []).filter(f => f !== fechaIso);
       feriadosPersonalizadosFlag = true;
-      try { localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({ sedesHabilitadas: SEDES_HABILITADAS, reglasPorSede: PARAMETROS_SEDES, feriados: FERIADOS_NO_LABORABLES })); } catch (e) {}
+      try { localStorage.setItem("crediban_parametros_usuarios_v14", JSON.stringify({ sedesHabilitadas: SEDES_HABILITADAS, reglasPorSede: PARAMETROS_SEDES, feriados: FERIADOS_NO_LABORABLES })); } catch (e) {}
       renderizarFeriadosGerencia();
       sincronizarConfigGerencialEnNube();
       mostrarToast(`🗑️ Feriado ${fechaIso} eliminado y sincronizado`);
@@ -3591,7 +3591,7 @@
       if (!esUsuarioGerente(usuarioActivo)) return;
       FERIADOS_NO_LABORABLES = [...FERIADOS_BASE_PERU_2026];
       feriadosPersonalizadosFlag = true;
-      try { localStorage.setItem("crediban_parametros_usuarios_v12", JSON.stringify({ sedesHabilitadas: SEDES_HABILITADAS, reglasPorSede: PARAMETROS_SEDES, feriados: FERIADOS_NO_LABORABLES })); } catch (e) {}
+      try { localStorage.setItem("crediban_parametros_usuarios_v14", JSON.stringify({ sedesHabilitadas: SEDES_HABILITADAS, reglasPorSede: PARAMETROS_SEDES, feriados: FERIADOS_NO_LABORABLES })); } catch (e) {}
       renderizarFeriadosGerencia();
       sincronizarConfigGerencialEnNube();
       mostrarToast("🔄 Calendario base de feriados Perú 2026 restaurado");
