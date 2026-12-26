@@ -2847,7 +2847,7 @@
     }
 
     function calcularMinutosTardanzaLocal(fechaObj, sede, tipoMarcaje, enCampo) {
-      if (tipoMarcaje !== "ENTRADA" || enCampo) return 0;
+      if (tipoMarcaje !== "ENTRADA") return 0;
       if (fechaObj.getDay() === 0) return 0;
       const hoyIso = obtenerFechaLocalIso(fechaObj);
       if (FERIADOS_NO_LABORABLES.includes(hoyIso)) return 0;
@@ -5752,7 +5752,6 @@
         return Number(r.minutosTardanza) || 0;
       }
       if (String(r.tipo || "").trim().toUpperCase() !== "ENTRADA") return 0;
-      if (String(r.modalidad || "").trim().toUpperCase() === "CAMPO") return 0;
 
       const fechaIso = normalizarFechaIsoRegistro(r.fechaIso);
       if (fechaIso && Array.isArray(FERIADOS_NO_LABORABLES) && FERIADOS_NO_LABORABLES.includes(fechaIso)) return 0;
