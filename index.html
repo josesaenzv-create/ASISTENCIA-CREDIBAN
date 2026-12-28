@@ -3057,6 +3057,14 @@
     }
 
     function encolarEnvioAsistenciaSegundoPlano(payloadServidor, registroLocal) {
+      if (typeof evaluarSecuenciaMarcajeHoy === "function" && registroLocal && registroLocal.tipo) {
+        const evalSeq = evaluarSecuenciaMarcajeHoy(registroLocal.tipo);
+        if (!evalSeq.permitido) {
+          mostrarToast("⛔ " + evalSeq.motivo);
+          if (typeof aplicarEstadoSecuenciaUI === "function") aplicarEstadoSecuenciaUI(true);
+          return false;
+        }
+      }
       registrosAsistenciaGlobal.unshift(registroLocal);
       guardarRegistrosLocales();
       renderizarMisRegistrosHoyUsuario();
@@ -3134,6 +3142,16 @@
               mostrarToast("⚠️ Inicia sesión nuevamente para subir tus marcajes pendientes");
               break;
             }
+            if (resultadoJson && (resultadoJson.code === "DUPLICATE_TIPO_DIA" || resultadoJson.code === "SEQUENCE_ORDER_ERROR")) {
+              const idxRech = registrosAsistenciaGlobal.findIndex(r => r.id === itemActual.id);
+              if (idxRech !== -1) registrosAsistenciaGlobal.splice(idxRech, 1);
+              colaEnvioSegundoPlano.shift();
+              guardarRegistrosLocales();
+              try { localStorage.setItem("crediban_cola_bg_v12", JSON.stringify(colaEnvioSegundoPlano)); } catch (e) {}
+              renderizarMisRegistrosHoyUsuario();
+              mostrarToast("⛔ " + (resultadoJson.message || "Marcaje rechazado por secuencia o duplicado"));
+              continue;
+            }
             const msgServ = (resultadoJson && (resultadoJson.message || resultadoJson.error))
               ? String(resultadoJson.message || resultadoJson.error)
               : "Respuesta no válida del servidor (posible cuota o error temporal)";
@@ -3192,6 +3210,14 @@
 
     async function registrarAsistenciaSinFotoDirecto() {
       if (!usuarioActivo) return;
+      if (typeof evaluarSecuenciaMarcajeHoy === "function") {
+        const evalSeq = evaluarSecuenciaMarcajeHoy(tipoMarcajeSeleccionado);
+        if (!evalSeq.permitido) {
+          mostrarToast("⛔ " + evalSeq.motivo);
+          if (typeof aplicarEstadoSecuenciaUI === "function") aplicarEstadoSecuenciaUI(true);
+          return;
+        }
+      }
 
       if (!gpsState.calleMasCercana || gpsState.precision > 100) {
         await resolverCalleMasCercanaRapido(gpsState.lat, gpsState.lng, true);
@@ -3272,17 +3298,22 @@
       );
 
       const pasosDia = [
-        { key: "ENTRADA", label: "1. Entrada", idSub: "subEstadoBtn_ENTRADA" },
-        { key: "SALIDA REFRIGERIO", label: "2. Salida Refri.", idSub: "subEstadoBtn_SALIDA_REFRIGERIO" },
-        { key: "RETORNO REFRIGERIO", label: "3. Retorno Refri.", idSub: "subEstadoBtn_RETORNO_REFRIGERIO" },
-        { key: "SALIDA FINAL", label: "4. Salida Final", idSub: "subEstadoBtn_SALIDA_FINAL" }
+        { key: "ENTRADA", label: "1. Entrada", idSub: "subEstadoBtn_ENTRADA", idBtn: "btnTipo_ENTRADA" },
+        { key: "SALIDA REFRIGERIO", label: "2. Salida Refri.", idSub: "subEstadoBtn_SALIDA_REFRIGERIO", idBtn: "btnTipo_SALIDA_REFRIGERIO" },
+        { key: "RETORNO REFRIGERIO", label: "3. Retorno Refri.", idSub: "subEstadoBtn_RETORNO_REFRIGERIO", idBtn: "btnTipo_RETORNO_REFRIGERIO" },
+        { key: "SALIDA FINAL", label: "4. Salida Final", idSub: "subEstadoBtn_SALIDA_FINAL", idBtn: "btnTipo_SALIDA_FINAL" }
       ];
 
       let completados = 0;
 
       gridChecklist.innerHTML = pasosDia.map(p => {
-        const regEncontrado = misMarcasHoy.find(m => String(m.tipo || "").toUpperCase() === p.key);
+        // Tomar el primer registro cronológico del día (evita que un doble registro histórico tape el original)
+        const coincidenciasPaso = misMarcasHoy.filter(m => String(m.tipo || "").toUpperCase() === p.key);
+        const regEncontrado = coincidenciasPaso.length > 0 ? coincidenciasPaso[coincidenciasPaso.length - 1] : null;
         const subBtnEl = document.getElementById(p.idSub);
+        const evalPaso = (typeof evaluarSecuenciaMarcajeHoy === "function")
+          ? evaluarSecuenciaMarcajeHoy(p.key)
+          : { permitido: !regEncontrado, motivo: "", etiquetaBloqueo: "Bloqueado" };
 
         if (regEncontrado) {
           completados++;
@@ -3297,12 +3328,28 @@
                 <i class="fa-solid fa-circle-check text-[#59B447] text-xs"></i>
               </div>
               <p class="text-[11px] font-black text-[#1B4332] mt-1">${escaparHtml(regEncontrado.horaTexto)}</p>
-              <span class="text-[9px] font-bold text-emerald-700">${regEncontrado.sincronizadoNube === false ? '☁️ Sincronizando...' : '✓ Sincronizado'}</span>
+              <span class="text-[9px] font-bold text-emerald-700">${regEncontrado.sincronizadoNube === false ? '☁️ Sincronizando...' : '✓ Registrado (bloqueado)'}</span>
+            </div>`;
+        } else if (!evalPaso.permitido) {
+          if (subBtnEl) {
+            subBtnEl.textContent = `🔒 ${evalPaso.etiquetaBloqueo || 'Bloqueado'}`;
+            subBtnEl.className = "block text-[10px] text-slate-400 font-bold truncate";
+          }
+          return `
+            <div onclick="seleccionarTipoMarcaje('${p.key}')" class="p-2.5 rounded-xl bg-slate-100/80 border border-slate-200 flex flex-col justify-between opacity-65 cursor-not-allowed">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black uppercase text-slate-500">${p.label}</span>
+                <i class="fa-solid fa-lock text-slate-400 text-xs"></i>
+              </div>
+              <p class="text-[11px] font-bold text-slate-500 mt-1">${escaparHtml(evalPaso.etiquetaBloqueo || 'Bloqueado')}</p>
+              <span class="text-[9px] font-semibold text-slate-400">Sigue el orden</span>
             </div>`;
         } else {
           if (subBtnEl) {
-            subBtnEl.textContent = `⏳ Pendiente`;
-            subBtnEl.className = "block text-[10px] text-amber-600 font-bold truncate";
+            subBtnEl.textContent = evalPaso.esSiguienteSugerido ? `👉 Siguiente paso` : `⏳ Disponible`;
+            subBtnEl.className = evalPaso.esSiguienteSugerido
+              ? "block text-[10px] text-emerald-700 font-black truncate"
+              : "block text-[10px] text-amber-600 font-bold truncate";
           }
           return `
             <div onclick="seleccionarTipoMarcaje('${p.key}')" class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-col justify-between cursor-pointer hover:border-amber-400 transition">
@@ -3310,11 +3357,15 @@
                 <span class="text-[10px] font-black uppercase text-amber-900">${p.label}</span>
                 <i class="fa-solid fa-clock text-amber-500 text-xs"></i>
               </div>
-              <p class="text-[11px] font-extrabold text-amber-700 mt-1">Pendiente</p>
+              <p class="text-[11px] font-extrabold text-amber-700 mt-1">${evalPaso.esSiguienteSugerido ? 'Siguiente paso' : 'Disponible'}</p>
               <span class="text-[9px] font-semibold text-amber-600">Toca para elegir</span>
             </div>`;
         }
       }).join("");
+
+      if (typeof aplicarEstadoSecuenciaUI === "function") {
+        aplicarEstadoSecuenciaUI(true);
+      }
 
       if (badgeProgreso) {
         badgeProgreso.textContent = `${completados} / 4 completados`;
@@ -5366,6 +5417,193 @@
        ============================================================================ -->
   <script>
     /***************************************************************************
+     * 15.5. MOTOR DE SECUENCIA ESTRICTA DIARIA Y ANTI-DUPLICADOS (FUERA DE S12)
+     ***************************************************************************/
+    function obtenerMapaMarcasHoyUsuario() {
+      const mapa = {};
+      if (!usuarioActivo) return mapa;
+      const hoyIso = obtenerFechaLocalIso();
+      const misHoy = registrosAsistenciaGlobal.filter(r =>
+        coincideIdentidadColaborador(r.nombre, usuarioActivo.nombre) &&
+        r.fechaIso === hoyIso
+      );
+      // Recorrer del más antiguo al más reciente para conservar siempre el primer marcaje válido de cada tipo
+      for (let i = misHoy.length - 1; i >= 0; i--) {
+        const t = String(misHoy[i].tipo || "").trim().toUpperCase();
+        if (t && !mapa[t]) mapa[t] = misHoy[i];
+      }
+      return mapa;
+    }
+
+    function obtenerSiguienteTipoSugeridoHoy(mapa) {
+      const m = mapa || obtenerMapaMarcasHoyUsuario();
+      if (!m["ENTRADA"]) return "ENTRADA";
+      if (m["SALIDA FINAL"]) return null;
+      if (m["SALIDA REFRIGERIO"] && !m["RETORNO REFRIGERIO"]) return "RETORNO REFRIGERIO";
+      if (m["RETORNO REFRIGERIO"]) return "SALIDA FINAL";
+      // Con ENTRADA registrada y sin SALIDA REFRIGERIO aún: sábado sugiere SALIDA FINAL; L-V sugiere SALIDA REFRIGERIO
+      const esSabado = (new Date().getDay() === 6);
+      return esSabado ? "SALIDA FINAL" : "SALIDA REFRIGERIO";
+    }
+
+    function evaluarSecuenciaMarcajeHoy(tipoSolicitado) {
+      const tipo = String(tipoSolicitado || "ENTRADA").trim().toUpperCase();
+      const mapa = obtenerMapaMarcasHoyUsuario();
+      const siguiente = obtenerSiguienteTipoSugeridoHoy(mapa);
+
+      if (mapa[tipo]) {
+        return {
+          permitido: false,
+          yaRegistrado: true,
+          esSiguienteSugerido: false,
+          siguienteSugerido: siguiente,
+          etiquetaBloqueo: "Ya registrado",
+          motivo: `Ya registraste ${tipo} hoy a las ${mapa[tipo].horaTexto}. No se permite doble registro.`
+        };
+      }
+
+      if (mapa["SALIDA FINAL"]) {
+        return {
+          permitido: false,
+          yaRegistrado: false,
+          esSiguienteSugerido: false,
+          siguienteSugerido: null,
+          etiquetaBloqueo: "Jornada cerrada",
+          motivo: `Tu jornada de hoy ya cerró con SALIDA FINAL (${mapa["SALIDA FINAL"].horaTexto}).`
+        };
+      }
+
+      if (tipo !== "ENTRADA" && !mapa["ENTRADA"]) {
+        return {
+          permitido: false,
+          yaRegistrado: false,
+          esSiguienteSugerido: false,
+          siguienteSugerido: siguiente,
+          etiquetaBloqueo: "Primero Entrada",
+          motivo: `Primero debes registrar tu ENTRADA antes de marcar ${tipo}.`
+        };
+      }
+
+      if (tipo === "RETORNO REFRIGERIO" && !mapa["SALIDA REFRIGERIO"]) {
+        return {
+          permitido: false,
+          yaRegistrado: false,
+          esSiguienteSugerido: false,
+          siguienteSugerido: siguiente,
+          etiquetaBloqueo: "Primero Sal. Refri.",
+          motivo: "Primero debes registrar tu SALIDA REFRIGERIO antes de marcar RETORNO REFRIGERIO."
+        };
+      }
+
+      if (tipo === "SALIDA FINAL" && mapa["SALIDA REFRIGERIO"] && !mapa["RETORNO REFRIGERIO"]) {
+        return {
+          permitido: false,
+          yaRegistrado: false,
+          esSiguienteSugerido: false,
+          siguienteSugerido: siguiente,
+          etiquetaBloqueo: "Primero Ret. Refri.",
+          motivo: "Primero debes registrar tu RETORNO REFRIGERIO antes de marcar SALIDA FINAL."
+        };
+      }
+
+      return {
+        permitido: true,
+        yaRegistrado: false,
+        esSiguienteSugerido: tipo === siguiente,
+        siguienteSugerido: siguiente,
+        etiquetaBloqueo: "",
+        motivo: ""
+      };
+    }
+
+    const _origSeleccionarTipoMarcajeS12 = typeof seleccionarTipoMarcaje === "function" ? seleccionarTipoMarcaje : null;
+    const _origAbrirCamaraEnVivoS12 = typeof abrirCamaraEnVivo === "function" ? abrirCamaraEnVivo : null;
+
+    function aplicarEstadoSecuenciaUI(autoAvanzar) {
+      if (!usuarioActivo) return;
+      const mapa = obtenerMapaMarcasHoyUsuario();
+      const siguiente = obtenerSiguienteTipoSugeridoHoy(mapa);
+
+      if (autoAvanzar && siguiente) {
+        const evalActual = evaluarSecuenciaMarcajeHoy(tipoMarcajeSeleccionado);
+        if (!evalActual.permitido && _origSeleccionarTipoMarcajeS12) {
+          _origSeleccionarTipoMarcajeS12(siguiente);
+        }
+      }
+
+      const botones = {
+        "ENTRADA": "btnTipo_ENTRADA",
+        "SALIDA REFRIGERIO": "btnTipo_SALIDA_REFRIGERIO",
+        "RETORNO REFRIGERIO": "btnTipo_RETORNO_REFRIGERIO",
+        "SALIDA FINAL": "btnTipo_SALIDA_FINAL"
+      };
+
+      Object.keys(botones).forEach(k => {
+        const el = document.getElementById(botones[k]);
+        if (!el) return;
+        const ev = evaluarSecuenciaMarcajeHoy(k);
+        el.classList.remove("opacity-50", "opacity-75", "cursor-not-allowed", "bg-slate-100");
+        if (ev.yaRegistrado) {
+          el.classList.add("opacity-75", "cursor-not-allowed");
+          el.setAttribute("aria-disabled", "true");
+        } else if (!ev.permitido) {
+          el.classList.add("opacity-50", "cursor-not-allowed", "bg-slate-100");
+          el.setAttribute("aria-disabled", "true");
+        } else {
+          el.removeAttribute("aria-disabled");
+        }
+      });
+
+      const btnCam = document.getElementById("btnAbrirCamaraVivaAsistencia");
+      const btnSinFoto = document.getElementById("btnRegistrarSinFotoDirecto");
+      const txtCam = document.getElementById("txtLabelTomarFotoAsistencia");
+      const txtSinFoto = document.getElementById("txtBtnSinFotoDirecto");
+      const jornadaCompleta = !siguiente;
+
+      if (btnCam) {
+        btnCam.disabled = jornadaCompleta;
+        btnCam.classList.toggle("opacity-50", jornadaCompleta);
+        btnCam.classList.toggle("cursor-not-allowed", jornadaCompleta);
+      }
+      if (btnSinFoto) {
+        btnSinFoto.disabled = jornadaCompleta;
+        btnSinFoto.classList.toggle("opacity-50", jornadaCompleta);
+        btnSinFoto.classList.toggle("cursor-not-allowed", jornadaCompleta);
+      }
+      if (jornadaCompleta) {
+        if (txtCam) txtCam.textContent = "✅ Jornada del día completada";
+        if (txtSinFoto) txtSinFoto.textContent = "✅ Jornada del día completada";
+      }
+    }
+
+    // Envoltorio seguro de seleccionarTipoMarcaje sin tocar Sección 12
+    seleccionarTipoMarcaje = function(tipo) {
+      if (usuarioActivo) {
+        const ev = evaluarSecuenciaMarcajeHoy(tipo);
+        if (!ev.permitido) {
+          mostrarToast("⛔ " + ev.motivo);
+          aplicarEstadoSecuenciaUI(true);
+          return;
+        }
+      }
+      if (_origSeleccionarTipoMarcajeS12) _origSeleccionarTipoMarcajeS12(tipo);
+      aplicarEstadoSecuenciaUI(false);
+    };
+
+    // Envoltorio seguro de abrirCamaraEnVivo sin tocar Sección 12
+    abrirCamaraEnVivo = async function(modo, lenteInicial = "user") {
+      if (modo === "ASISTENCIA" && usuarioActivo) {
+        const ev = evaluarSecuenciaMarcajeHoy(tipoMarcajeSeleccionado);
+        if (!ev.permitido) {
+          mostrarToast("⛔ " + ev.motivo);
+          aplicarEstadoSecuenciaUI(true);
+          return;
+        }
+      }
+      if (_origAbrirCamaraEnVivoS12) return await _origAbrirCamaraEnVivoS12(modo, lenteInicial);
+    };
+
+    /***************************************************************************
      * 16. SUPERVISIÓN DE ASISTENCIAS Y SINCRONIZACIÓN RÁPIDA (CERO BASE64)
      ***************************************************************************/
     function actualizarTextoHorarioSede() {
@@ -5843,9 +6081,12 @@
 
       grid.innerHTML = personalFiltrado.map(u => {
         const regsU = registrosDelPeriodo.filter(r => coincideIdentidadColaborador(r.nombre, u.nombre));
-        const regEnt = regsU.find(r => r.tipo === "ENTRADA");
-        const regSalRef = regsU.find(r => r.tipo === "SALIDA REFRIGERIO");
-        const regRetRef = regsU.find(r => r.tipo === "RETORNO REFRIGERIO");
+        const _entsU = regsU.filter(r => r.tipo === "ENTRADA");
+        const regEnt = _entsU.length > 0 ? _entsU[_entsU.length - 1] : undefined;
+        const _srefU = regsU.filter(r => r.tipo === "SALIDA REFRIGERIO");
+        const regSalRef = _srefU.length > 0 ? _srefU[_srefU.length - 1] : undefined;
+        const _rrefU = regsU.filter(r => r.tipo === "RETORNO REFRIGERIO");
+        const regRetRef = _rrefU.length > 0 ? _rrefU[_rrefU.length - 1] : undefined;
         const regSalFin = regsU.find(r => r.tipo === "SALIDA FINAL");
         const diasConEntrada = new Set(regsU.filter(r => r.tipo === "ENTRADA").map(r => normalizarFechaIsoRegistro(r.fechaIso)).filter(Boolean)).size;
         const diasUnicos = new Set(regsU.map(r => normalizarFechaIsoRegistro(r.fechaIso)).filter(Boolean)).size;
@@ -6121,7 +6362,7 @@
             <p class="text-[11px] font-semibold text-slate-600">🛡️ Administradores hoy: <strong>${adminsHoy}</strong> | Permisos: <strong>${exoneradosSede}</strong></p>
             <p class="text-[11px] font-semibold text-slate-600">⏰ Tardanza hoy: <strong class="${tardanzaSede > 0 ? 'text-rose-600' : 'text-emerald-600'}">${tardanzaSede} min</strong></p>
             <p class="text-[11px] font-semibold text-slate-600">⚡ Extras (Caja/Admin): <strong class="text-blue-600">${extrasSede} min</strong></p>
-            <p class="text-[10px] text-slate-400">Horario L-V: ${escaparHtml(regla.entradaLV || '08:30')} - ${escaparHtml(regla.salidaLV || '18:30')} (Tol. ${regla.toleranciaMin ?? 10}m)</p>
+            <p class="text-[10px] text-slate-400">Horario L-V: ${escaparHtml(regla.entradaLV || '08:30')} - ${escaparHtml(regla.salidaLV || '18:30')} (Tol. ${regla.toleranciaMin ?? 0}m)</p>
           </div>`;
       }).join("");
     }
@@ -6785,7 +7026,7 @@
             );
 
             const mapaDias = {};
-            persona.registros.forEach(reg => {
+            [...persona.registros].reverse().forEach(reg => {
               const f = reg.fechaIso || "";
               if (!mapaDias[f]) {
                 mapaDias[f] = {
@@ -6801,12 +7042,13 @@
                 };
               }
               const dObj = mapaDias[f];
-              if (reg.tipo === "ENTRADA") dObj.entrada = reg.horaTexto;
-              if (reg.tipo === "SALIDA REFRIGERIO") dObj.salidaRefri = reg.horaTexto;
-              if (reg.tipo === "RETORNO REFRIGERIO") dObj.retornoRefri = reg.horaTexto;
+              if (reg.tipo === "ENTRADA" && dObj.entrada === "--:--") {
+                dObj.entrada = reg.horaTexto;
+                dObj.minTardanza += obtenerMinutosTardanzaEfectivos(reg);
+              }
+              if (reg.tipo === "SALIDA REFRIGERIO" && dObj.salidaRefri === "--:--") dObj.salidaRefri = reg.horaTexto;
+              if (reg.tipo === "RETORNO REFRIGERIO" && dObj.retornoRefri === "--:--") dObj.retornoRefri = reg.horaTexto;
               if (reg.tipo === "SALIDA FINAL") dObj.salidaFinal = reg.horaTexto;
-
-              dObj.minTardanza += obtenerMinutosTardanzaEfectivos(reg);
               dObj.minExcesoRefri += Number(reg.minutosExcesoRefri) || 0;
               dObj.minExtras += obtenerMinutosExtrasValidos(reg);
               if (reg.direccion && !dObj.direcciones.includes(reg.direccion)) {
