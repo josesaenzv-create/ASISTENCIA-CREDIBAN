@@ -77,6 +77,34 @@
       border-bottom-left-radius: 1.25rem;
       border-bottom-right-radius: 1.25rem;
       overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(15, 41, 30, 0.22);
+    }
+    .app-shell-pc header nav {
+      padding: 0.5rem 1rem !important;
+      gap: 0.5rem !important;
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
+    }
+    .app-shell-pc header nav button {
+      flex: 1 1 auto !important;
+      padding: 0.55rem 0.9rem !important;
+      font-size: 0.8rem !important;
+    }
+    .matriz-sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background: #ffffff;
+      box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+    }
+    .matriz-sticky-head {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      background: #1B4332;
+      box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.25);
+    }
+    .app-shell-pc header.glass-header {
       box-shadow: 0 12px 28px -8px rgba(15, 41, 30, 0.28);
     }
     .app-shell-pc header.glass-header > div:first-child {
@@ -430,11 +458,11 @@
         </div>
         <div class="flex items-center gap-2 shrink-0 text-emerald-300 font-bold">
           <span><i class="fa-solid fa-location-dot mr-1"></i><span id="headerUserSede">SEDE</span></span>
-          <select id="gerenteSedeOperativaSelect" onchange="cambiarSedeOperativaGerente(this.value)" class="hidden bg-[#0F291E] text-emerald-200 border border-emerald-500/40 rounded-lg px-1.5 py-0.5 text-[10px] font-extrabold outline-none">
-            <option value="HUACHO">Operar: HUACHO</option>
-            <option value="HUARAZ">Operar: HUARAZ</option>
-            <option value="ICA">Operar: ICA</option>
-            <option value="HUANUCO">Operar: HUANUCO</option>
+          <select id="gerenteSedeOperativaSelect" onchange="cambiarSedeOperativaGerente(this.value)" title="Define en qué sede se guardarán TUS propios marcajes y fotos de campo. No altera los filtros de Supervisión." class="hidden bg-[#0F291E] text-emerald-200 border border-emerald-500/40 rounded-lg px-2 py-0.5 text-[10px] font-extrabold outline-none cursor-pointer">
+            <option value="HUACHO">Marcar en: HUACHO</option>
+            <option value="HUARAZ">Marcar en: HUARAZ</option>
+            <option value="ICA">Marcar en: ICA</option>
+            <option value="HUANUCO">Marcar en: HUANUCO</option>
           </select>
         </div>
       </div>
@@ -860,9 +888,14 @@
               <span>Excel Planillas</span>
             </button>
 
-            <button type="button" id="btnExportarPdfReporte" onclick="exportarReporteAsistenciaPDF()" class="px-3.5 py-1.5 rounded-xl bg-[#1B4332] hover:bg-[#0F291E] text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-file-pdf text-rose-400"></i>
-              <span>Descargar PDF Ahora</span>
+            <button type="button" id="btnVistaPreviaPdfReporte" onclick="exportarReporteAsistenciaPDF('PREVIEW')" class="px-3.5 py-1.5 rounded-xl bg-[#1B4332] hover:bg-[#0F291E] text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 cursor-pointer" title="Abre el PDF en pantalla para revisarlo antes de decidir si descargarlo">
+              <i class="fa-solid fa-eye text-emerald-300"></i>
+              <span>Vista Previa PDF</span>
+            </button>
+
+            <button type="button" id="btnExportarPdfReporte" onclick="exportarReporteAsistenciaPDF('DESCARGAR')" class="px-2.5 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 cursor-pointer" title="Descargar PDF directamente">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>Descargar</span>
             </button>
           </div>
         </div>
@@ -934,7 +967,85 @@
         <div id="listaPendientesHoy" class="mt-2.5 flex flex-wrap gap-1.5"></div>
       </details>
 
-      <div id="contenedorTarjetasReporte" class="space-y-2.5"></div>
+      <!-- BARRA DE SUB-VISTAS EJECUTIVAS PARA GERENCIA / SUPERVISIÓN -->
+      <div class="card-clean p-2 flex flex-wrap items-center justify-between gap-2 bg-slate-50/80">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="cambiarSubVistaReporte('MATRIZ')" id="btnSubVista_MATRIZ" class="px-3 py-1.5 rounded-xl text-xs font-black bg-[#1B4332] text-white shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-table-cells mr-1 text-[#59B447]"></i> Matriz por Días
+          </button>
+          <button type="button" onclick="cambiarSubVistaReporte('CALENDARIO')" id="btnSubVista_CALENDARIO" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 transition cursor-pointer">
+            <i class="fa-solid fa-calendar-days mr-1 text-blue-600"></i> Mi Calendario
+          </button>
+          <button type="button" onclick="cambiarSubVistaReporte('TARJETAS')" id="btnSubVista_TARJETAS" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 transition cursor-pointer">
+            <i class="fa-solid fa-id-card mr-1 text-emerald-600"></i> Tarjetas
+          </button>
+          <button type="button" onclick="cambiarSubVistaReporte('TABLA')" id="btnSubVista_TABLA" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 transition cursor-pointer">
+            <i class="fa-solid fa-table-list mr-1 text-slate-600"></i> Tabla Detallada
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[10px] font-extrabold text-slate-500 px-1">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Puntual</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Tardanza / Inc.</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Falta</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Feriado / Perm.</span>
+        </div>
+      </div>
+
+      <!-- SUB-VISTA 1: MATRIZ SEMANAL / POR DÍAS LABORABLES (FILAS = ASESORES, COLUMNAS = DÍAS) -->
+      <div id="contenedorMatrizReporte" class="card-clean overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-black uppercase text-[#1B4332]">
+              <i class="fa-solid fa-table-cells mr-1.5 text-[#59B447]"></i> Matriz de Asistencia por Días Laborables
+            </h3>
+            <p id="subtituloMatrizReporte" class="text-[10px] font-semibold text-slate-600">Toca cualquier día de un colaborador para ver el detalle completo, GPS y fotos de evidencia.</p>
+          </div>
+          <span id="badgeRangoMatrizReporte" class="px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-[10px] font-black text-[#1B4332]">Semana actual</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="theadMatrizReporte"></thead>
+            <tbody id="tbodyMatrizReporte" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-VISTA 2: CALENDARIO MENSUAL INTERACTIVO ("MI CALENDARIO") -->
+      <div id="contenedorCalendarioReporte" class="hidden space-y-3">
+        <div class="card-clean p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="navegarMesCalendarioReporte(-1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black transition cursor-pointer">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <h3 id="tituloMesCalendarioReporte" class="text-sm font-black uppercase text-[#1B4332] min-w-[170px] text-center">DICIEMBRE 2026</h3>
+              <button type="button" onclick="navegarMesCalendarioReporte(1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black transition cursor-pointer">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+              <button type="button" onclick="irMesActualCalendarioReporte()" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#1B4332] text-[10px] font-black border border-emerald-200 cursor-pointer">
+                Hoy
+              </button>
+            </div>
+            <span id="resumenMesCalendarioReporte" class="text-[11px] font-bold text-slate-600">Toca un día del calendario para ver sus registros y evidencias</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-black uppercase text-slate-500">
+            <div class="py-1">Lun</div><div class="py-1">Mar</div><div class="py-1">Mié</div><div class="py-1">Jue</div><div class="py-1">Vie</div><div class="py-1">Sáb</div><div class="py-1 text-rose-500">Dom</div>
+          </div>
+          <div id="gridDiasCalendarioReporte" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div id="detalleDiaCalendarioBox" class="card-clean p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-2">
+            <h4 id="tituloDetalleDiaCalendario" class="text-xs font-black uppercase text-[#1B4332]">
+              <i class="fa-solid fa-calendar-check mr-1 text-[#59B447]"></i> Detalle del Día Seleccionado
+            </h4>
+            <span id="badgeResumenDiaCalendario" class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">--</span>
+          </div>
+          <div id="listaRegistrosDiaCalendario" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div id="contenedorTarjetasReporte" class="hidden space-y-2.5"></div>
 
       <div id="contenedorTablaReporte" class="hidden card-clean overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
@@ -1117,25 +1228,56 @@
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h2 class="text-sm font-black uppercase text-[#1B4332]"><i class="fa-solid fa-crown text-amber-500 mr-1.5"></i> Control Global Gerencial</h2>
-            <p class="text-xs text-slate-500">Consolidado de Sedes Habilitadas en el <strong>Script de Usuarios y Parámetros</strong> (Cierre de día: 23:59)</p>
+            <p class="text-xs text-slate-500">Tablero ejecutivo multi-sede en tiempo real (cierre diario 23:59). Haz clic en cualquier sede para auditarla en Supervisión.</p>
           </div>
           <div class="flex gap-1.5 flex-wrap">
-            <button type="button" onclick="cambiarPestana('RRHH')" class="px-3 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-extrabold shadow">
-              <i class="fa-brands fa-whatsapp mr-1"></i> Centro RR.HH. WhatsApp
+            <button type="button" onclick="copiarResumenEjecutivoWhatsapp()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow cursor-pointer" title="Copia un resumen ejecutivo del día listo para pegar en WhatsApp de Gerencia">
+              <i class="fa-solid fa-copy mr-1"></i> Copiar Parte Diario
             </button>
-            <button type="button" onclick="cambiarPestana('PERMISOS')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">
-              <i class="fa-solid fa-sliders mr-1"></i> Configurar Fotos, Permisos y Delegados
+            <button type="button" onclick="cambiarPestana('RRHH')" class="px-3 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-extrabold shadow cursor-pointer">
+              <i class="fa-brands fa-whatsapp mr-1"></i> Centro RR.HH.
             </button>
-            <button type="button" onclick="exportarReporteAsistenciaPDF()" class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold shadow">
-              <i class="fa-solid fa-file-pdf mr-1"></i> Exportar PDF Global
+            <button type="button" onclick="cambiarPestana('PERMISOS')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow cursor-pointer">
+              <i class="fa-solid fa-sliders mr-1"></i> Permisos y Sedes
             </button>
-            <button type="button" onclick="exportarReporteCSV()" class="px-3 py-2 rounded-xl bg-[#1B4332] hover:bg-[#0F291E] text-white text-xs font-extrabold shadow">
-              <i class="fa-solid fa-file-csv mr-1"></i> Descargar Excel (CSV)
+            <button type="button" onclick="exportarReporteAsistenciaPDF('PREVIEW')" class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold shadow cursor-pointer">
+              <i class="fa-solid fa-eye mr-1"></i> Vista Previa PDF Global
+            </button>
+            <button type="button" onclick="exportarReporteCSV()" class="px-3 py-2 rounded-xl bg-[#1B4332] hover:bg-[#0F291E] text-white text-xs font-extrabold shadow cursor-pointer">
+              <i class="fa-solid fa-file-csv mr-1"></i> Excel (CSV)
             </button>
           </div>
         </div>
 
-        <div id="resumenPorSedesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2"></div>
+        <!-- Semáforo Ejecutivo Global de Hoy -->
+        <div id="gerenciaKpiStripHoy" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1"></div>
+
+        <!-- Tarjetas Clicables por Sede -->
+        <div id="resumenPorSedesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1"></div>
+      </div>
+
+      <!-- Panel de Alertas en Tiempo Real + Ranking Mensual Ejecutivo -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="card-clean p-4 space-y-2.5 border-t-4 border-t-rose-500">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="text-xs font-black uppercase text-slate-800"><i class="fa-solid fa-bell text-rose-500 mr-1.5"></i> Alerta en Tiempo Real: Sin Marcar Ingreso Hoy</h3>
+              <p class="text-[11px] text-slate-500">Personal supervisado que aún no registra ENTRADA hoy (excluye exonerados y feriados).</p>
+            </div>
+            <span id="badgeContadorFaltantesHoy" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-700">0</span>
+          </div>
+          <div id="gerenciaAlertasFaltantesHoy" class="space-y-1.5 max-h-[300px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="card-clean p-4 space-y-2.5 border-t-4 border-t-[#59B447]">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="text-xs font-black uppercase text-slate-800"><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i> Pulso Mensual de Puntualidad y Focos de Atención</h3>
+              <p id="subtituloRankingMensual" class="text-[11px] text-slate-500">Evaluado sobre días laborables transcurridos del mes actual.</p>
+            </div>
+          </div>
+          <div id="gerenciaRankingMensual" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
       </div>
     </section>
 
@@ -2108,8 +2250,9 @@
           return;
         }
 
-        if (usuarioActivo && pestanaActual !== "MARCAR") {
-          cambiarPestana("MARCAR");
+        const tabInicioRol = (usuarioActivo && esUsuarioGerente(usuarioActivo)) ? "REPORTE" : "MARCAR";
+        if (usuarioActivo && pestanaActual !== tabInicioRol) {
+          cambiarPestana(tabInicioRol);
           asegurarEscudoHistorial();
           return;
         }
@@ -3210,6 +3353,10 @@
 
     async function registrarAsistenciaSinFotoDirecto() {
       if (!usuarioActivo) return;
+      if (typeof sincronizandoEstadoInicialHoy !== "undefined" && sincronizandoEstadoInicialHoy) {
+        mostrarToast("⏳ Espera un segundo mientras verificamos tus marcajes de hoy...");
+        return;
+      }
       if (typeof evaluarSecuenciaMarcajeHoy === "function") {
         const evalSeq = evaluarSecuenciaMarcajeHoy(tipoMarcajeSeleccionado);
         if (!evalSeq.permitido) {
@@ -3217,6 +3364,10 @@
           if (typeof aplicarEstadoSecuenciaUI === "function") aplicarEstadoSecuenciaUI(true);
           return;
         }
+      }
+      if (typeof confirmarEntradaMuyTardiaSiAplica === "function" && !confirmarEntradaMuyTardiaSiAplica(tipoMarcajeSeleccionado)) {
+        mostrarToast("ℹ️ Marcaje de ENTRADA cancelado");
+        return;
       }
 
       if (!gpsState.calleMasCercana || gpsState.precision > 100) {
@@ -3407,7 +3558,20 @@
     /***************************************************************************
      * 10. GESTIÓN DE PERSONAL SUPERVISADO, PERMISOS Y DELEGADOS DE CONTROL SEDE
      ***************************************************************************/
+    function esColaboradorGerenteGeneralPorNombre(nombreColaborador) {
+      if (!nombreColaborador) return false;
+      if (usuarioActivo && coincideIdentidadColaborador(usuarioActivo.nombre, nombreColaborador) && esUsuarioGerente(usuarioActivo)) {
+        return true;
+      }
+      if (Array.isArray(catalogoUsuarios)) {
+        const u = catalogoUsuarios.find(item => coincideIdentidadColaborador(item.nombre, nombreColaborador));
+        if (u && normalizarRolEstricto(u.rol || u.cargo || "") === "GERENTE") return true;
+      }
+      return false;
+    }
+
     function colaboradorDebeMarcar(nombreColaborador) {
+      if (esColaboradorGerenteGeneralPorNombre(nombreColaborador)) return false;
       const registro = buscarRegistroEnMapaIdentidad(mapaPermisosAsistencia, nombreColaborador);
       if (!registro) return true;
       return registro.debeMarcar !== false;
@@ -3417,6 +3581,9 @@
       const registro = buscarRegistroEnMapaIdentidad(mapaPermisosAsistencia, nombreColaborador);
       if (registro && registro.debeMarcar === false) {
         return registro.motivo || "Permiso Especial Gerencia";
+      }
+      if (esColaboradorGerenteGeneralPorNombre(nombreColaborador)) {
+        return "Gerente General (Exonerado)";
       }
       return "";
     }
@@ -3438,6 +3605,9 @@
         mostrarToast(`🛡️ ${clave}: Con Permiso Especial (${motivoElegido})`);
       } else {
         delete mapaPermisosAsistencia[clave];
+        Object.keys(mapaPermisosAsistencia).forEach(k => {
+          if (coincideIdentidadColaborador(k, clave)) delete mapaPermisosAsistencia[k];
+        });
         mostrarToast(`✅ ${clave}: Configurado como SUPERVISADO`);
       }
 
@@ -3450,8 +3620,12 @@
     function alternarDelegadoControlSede(nombreColaborador) {
       if (!esUsuarioGerente(usuarioActivo)) return;
       const clave = String(nombreColaborador || "").trim().toUpperCase();
-      if (mapaDelegadosSede[clave]) {
+      const esDelegadoActual = Object.keys(mapaDelegadosSede).some(k => mapaDelegadosSede[k] && coincideIdentidadColaborador(k, clave));
+      if (esDelegadoActual) {
         delete mapaDelegadosSede[clave];
+        Object.keys(mapaDelegadosSede).forEach(k => {
+          if (coincideIdentidadColaborador(k, clave)) delete mapaDelegadosSede[k];
+        });
         mostrarToast(`🔒 Se retiró el permiso de Control de Sede a ${clave}`);
       } else {
         mapaDelegadosSede[clave] = true;
@@ -3466,8 +3640,9 @@
     function cambiarMotivoPermisoColaborador(nombreColaborador, nuevoMotivo) {
       if (!esUsuarioGerente(usuarioActivo)) return;
       const clave = String(nombreColaborador || "").trim().toUpperCase();
-      if (mapaPermisosAsistencia[clave]) {
-        mapaPermisosAsistencia[clave].motivo = nuevoMotivo;
+      const claveMatch = Object.keys(mapaPermisosAsistencia).find(k => coincideIdentidadColaborador(k, clave));
+      if (claveMatch && mapaPermisosAsistencia[claveMatch]) {
+        mapaPermisosAsistencia[claveMatch].motivo = nuevoMotivo;
         try { localStorage.setItem("crediban_permisos_asistencia_v12", JSON.stringify(mapaPermisosAsistencia)); } catch (e) {}
         mostrarToast(`Motivo sincronizado: ${nuevoMotivo}`);
         renderizarReportes();
@@ -3909,7 +4084,7 @@
     function poblarSelectorSedeOperativaGerente() {
       const selectSedeGerente = document.getElementById("gerenteSedeOperativaSelect");
       if (!selectSedeGerente) return;
-      selectSedeGerente.innerHTML = SEDES_HABILITADAS.map(s => `<option value="${escaparHtml(s)}">Operar: ${escaparHtml(s)}</option>`).join("");
+      selectSedeGerente.innerHTML = SEDES_HABILITADAS.map(s => `<option value="${escaparHtml(s)}">Marcar en: ${escaparHtml(s)}</option>`).join("");
       if (usuarioActivo && SEDES_HABILITADAS.includes(usuarioActivo.sedeOperativa)) {
         selectSedeGerente.value = usuarioActivo.sedeOperativa;
       }
@@ -3932,8 +4107,12 @@
         badgeDelegado.classList.toggle("hidden", !esDelegado);
       }
 
+      const tabMarcar = document.getElementById("tabBtn_MARCAR");
+      const tabGestion = document.getElementById("tabBtn_GESTION");
+
       if (esUsuarioGerente(usuarioActivo)) {
-        selectSedeGerente.classList.remove("hidden");
+        selectSedeGerente.classList.add("hidden");
+        if (tabMarcar) tabMarcar.classList.add("hidden");
         tabReporte.classList.remove("hidden");
         tabRrhh.classList.remove("hidden");
         tabGerencia.classList.remove("hidden");
@@ -3941,6 +4120,23 @@
         barraGerenteSedes.classList.remove("hidden");
         adminSedeHeader.classList.add("hidden");
         labelReporte.textContent = "Supervisión";
+        // Orden ejecutivo para Gerente General: Supervisión primero
+        tabReporte.style.order = "1";
+        tabGerencia.style.order = "2";
+        tabRrhh.style.order = "3";
+        tabPermisos.style.order = "4";
+        if (tabGestion) tabGestion.style.order = "5";
+      } else {
+        if (tabMarcar) { tabMarcar.classList.remove("hidden"); tabMarcar.style.order = ""; }
+        if (tabGestion) tabGestion.style.order = "";
+        tabReporte.style.order = "";
+        tabGerencia.style.order = "";
+        tabRrhh.style.order = "";
+        tabPermisos.style.order = "";
+      }
+
+      if (esUsuarioGerente(usuarioActivo)) {
+        // Ya configurado arriba
       } else if (esUsuarioAdministrador(usuarioActivo)) {
         selectSedeGerente.classList.add("hidden");
         tabReporte.classList.remove("hidden");
@@ -3977,14 +4173,15 @@
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("mainAppContainer").classList.remove("hidden");
 
-      document.getElementById("headerRolBadge").textContent = usuarioActivo.rol;
+      document.getElementById("headerRolBadge").textContent =
+        esUsuarioGerente(usuarioActivo) ? "GERENTE GENERAL" : usuarioActivo.rol;
       document.getElementById("headerUserName").textContent = usuarioActivo.nombre;
       document.getElementById("headerUserSede").textContent =
         esUsuarioGerente(usuarioActivo) ? `GERENCIA (${usuarioActivo.sedeOperativa})` : usuarioActivo.sedeOperativa;
 
       const badgePermiso = document.getElementById("headerPermisoBadge");
       if (badgePermiso) {
-        badgePermiso.classList.toggle("hidden", colaboradorDebeMarcar(usuarioActivo.nombre));
+        badgePermiso.classList.toggle("hidden", esUsuarioGerente(usuarioActivo) || colaboradorDebeMarcar(usuarioActivo.nombre));
       }
 
       poblarSelectorSedeOperativaGerente();
@@ -4002,8 +4199,9 @@
 
       renderizarMisRegistrosHoyUsuario();
 
+      detectarYAplicarDispositivoInicial();
       asegurarEscudoHistorial();
-      cambiarPestana("MARCAR");
+      cambiarPestana(esUsuarioGerente(usuarioActivo) ? "REPORTE" : "MARCAR");
       actualizarInterfazMonitorJose();
       cargarAsistenciasDesdeServidor(false);
       verificarRefrigerioActivo();
@@ -4024,6 +4222,9 @@
     }
 
     function cambiarPestana(tabId) {
+      if (tabId === "MARCAR" && usuarioActivo && esUsuarioGerente(usuarioActivo)) {
+        tabId = "REPORTE";
+      }
       if (tabId === "RRHH" && !usuarioPuedeVerModuloRRHH(usuarioActivo)) {
         tabId = "MARCAR";
       }
@@ -4076,27 +4277,52 @@
       }
 
       try {
+        const selSedePropia = document.getElementById("gerenteSedeOperativaSelect");
+        if (selSedePropia && usuarioActivo && esUsuarioGerente(usuarioActivo)) {
+          const mostrarParaMarcajePropio = (tabId === "MARCAR" || tabId === "GESTION");
+          selSedePropia.classList.toggle("hidden", !mostrarParaMarcajePropio);
+        }
+      } catch (e) {}
+
+      try {
         window.scrollTo({ top: 0, behavior: "auto" });
       } catch (e) {}
     }
 
-    function alternarModoPantalla() {
-      vistaPantallaAmplia = !vistaPantallaAmplia;
+    function aplicarModoPantalla(esPC) {
+      vistaPantallaAmplia = Boolean(esPC);
       const appShell = document.getElementById("mainAppContainer");
       const label = document.getElementById("labelCambiarVista");
       const icon = document.getElementById("iconCambiarVista");
+      if (!appShell) return;
 
       if (vistaPantallaAmplia) {
         appShell.classList.remove("app-shell-mobile");
         appShell.classList.add("app-shell-pc");
-        label.textContent = "Vista Móvil";
-        icon.className = "fa-solid fa-mobile-screen-button mr-1";
+        if (label) label.textContent = "Vista Móvil";
+        if (icon) icon.className = "fa-solid fa-mobile-screen-button mr-1";
       } else {
         appShell.classList.remove("app-shell-pc");
         appShell.classList.add("app-shell-mobile");
-        label.textContent = "Vista PC";
-        icon.className = "fa-solid fa-expand mr-1";
+        if (label) label.textContent = "Vista PC";
+        if (icon) icon.className = "fa-solid fa-expand mr-1";
       }
+    }
+
+    function detectarYAplicarDispositivoInicial() {
+      try {
+        const prefManual = sessionStorage.getItem("crediban_vista_manual_v14");
+        if (prefManual === "PC") { aplicarModoPantalla(true); return; }
+        if (prefManual === "MOVIL") { aplicarModoPantalla(false); return; }
+      } catch (e) {}
+      const esEscritorio = window.innerWidth >= 900;
+      aplicarModoPantalla(esEscritorio);
+    }
+
+    function alternarModoPantalla() {
+      const nuevoModoPC = !vistaPantallaAmplia;
+      try { sessionStorage.setItem("crediban_vista_manual_v14", nuevoModoPC ? "PC" : "MOVIL"); } catch (e) {}
+      aplicarModoPantalla(nuevoModoPC);
     }
   </script>
 
@@ -5516,6 +5742,25 @@
       };
     }
 
+    let sincronizandoEstadoInicialHoy = false;
+
+    function confirmarEntradaMuyTardiaSiAplica(tipo) {
+      if (String(tipo || "").trim().toUpperCase() !== "ENTRADA" || !usuarioActivo) return true;
+      const ahora = new Date();
+      const enCampo = !!(document.getElementById("chkEnCampo") && document.getElementById("chkEnCampo").checked);
+      const minTard = calcularMinutosTardanzaLocal(ahora, usuarioActivo.sedeOperativa || usuarioActivo.sede, "ENTRADA", enCampo);
+      if (minTard >= 60) {
+        const horaTxt = ahora.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+        return window.confirm(
+          `⚠️ ATENCIÓN: Estás por registrar tu ENTRADA a las ${horaTxt} (+${minTard} min de tardanza).\n\n` +
+          `Si ya ingresaste en la mañana y querías marcar SALIDA REFRIGERIO, significa que tu ENTRADA de hoy no fue registrada en el sistema.\n\n` +
+          `• Presiona CANCELAR y avisa a tu Administrador/Gerencia si ya estabas laborando.\n` +
+          `• Presiona ACEPTAR solo si realmente estás iniciando tu jornada a esta hora.`
+        );
+      }
+      return true;
+    }
+
     const _origSeleccionarTipoMarcajeS12 = typeof seleccionarTipoMarcaje === "function" ? seleccionarTipoMarcaje : null;
     const _origAbrirCamaraEnVivoS12 = typeof abrirCamaraEnVivo === "function" ? abrirCamaraEnVivo : null;
 
@@ -5559,20 +5804,26 @@
       const txtCam = document.getElementById("txtLabelTomarFotoAsistencia");
       const txtSinFoto = document.getElementById("txtBtnSinFotoDirecto");
       const jornadaCompleta = !siguiente;
+      const bloquearAccion = jornadaCompleta || sincronizandoEstadoInicialHoy;
 
       if (btnCam) {
-        btnCam.disabled = jornadaCompleta;
-        btnCam.classList.toggle("opacity-50", jornadaCompleta);
-        btnCam.classList.toggle("cursor-not-allowed", jornadaCompleta);
+        btnCam.disabled = bloquearAccion;
+        btnCam.classList.toggle("opacity-50", bloquearAccion);
+        btnCam.classList.toggle("cursor-not-allowed", bloquearAccion);
       }
       if (btnSinFoto) {
-        btnSinFoto.disabled = jornadaCompleta;
-        btnSinFoto.classList.toggle("opacity-50", jornadaCompleta);
-        btnSinFoto.classList.toggle("cursor-not-allowed", jornadaCompleta);
+        btnSinFoto.disabled = bloquearAccion;
+        btnSinFoto.classList.toggle("opacity-50", bloquearAccion);
+        btnSinFoto.classList.toggle("cursor-not-allowed", bloquearAccion);
       }
-      if (jornadaCompleta) {
+      if (sincronizandoEstadoInicialHoy) {
+        if (txtCam) txtCam.textContent = "⏳ Verificando tus marcajes de hoy...";
+        if (txtSinFoto) txtSinFoto.textContent = "⏳ Verificando tus marcajes de hoy...";
+      } else if (jornadaCompleta) {
         if (txtCam) txtCam.textContent = "✅ Jornada del día completada";
         if (txtSinFoto) txtSinFoto.textContent = "✅ Jornada del día completada";
+      } else if (typeof actualizarBotonAccionSegunConfigFoto === "function") {
+        actualizarBotonAccionSegunConfigFoto();
       }
     }
 
@@ -5593,10 +5844,18 @@
     // Envoltorio seguro de abrirCamaraEnVivo sin tocar Sección 12
     abrirCamaraEnVivo = async function(modo, lenteInicial = "user") {
       if (modo === "ASISTENCIA" && usuarioActivo) {
+        if (sincronizandoEstadoInicialHoy) {
+          mostrarToast("⏳ Espera un segundo mientras verificamos tus marcajes de hoy...");
+          return;
+        }
         const ev = evaluarSecuenciaMarcajeHoy(tipoMarcajeSeleccionado);
         if (!ev.permitido) {
           mostrarToast("⛔ " + ev.motivo);
           aplicarEstadoSecuenciaUI(true);
+          return;
+        }
+        if (!confirmarEntradaMuyTardiaSiAplica(tipoMarcajeSeleccionado)) {
+          mostrarToast("ℹ️ Marcaje de ENTRADA cancelado");
           return;
         }
       }
@@ -5784,6 +6043,8 @@
 
     function alternarFormatoReporte() {
       formatoReporteTabla = !formatoReporteTabla;
+      subVistaReporteActiva = formatoReporteTabla ? "TABLA" : "TARJETAS";
+      if (typeof aplicarVisibilidadSubVistaReporte === "function") aplicarVisibilidadSubVistaReporte();
       document.getElementById("contenedorTarjetasReporte").classList.toggle("hidden", formatoReporteTabla);
       document.getElementById("contenedorTablaReporte").classList.toggle("hidden", !formatoReporteTabla);
       document.getElementById("textoFormatoReporte").textContent = formatoReporteTabla ? "Ver en Tarjetas" : "Ver como Tabla";
@@ -5806,6 +6067,12 @@
       if (!usuarioActivo) return;
       const iconSync = document.getElementById("iconSyncReporte");
       if (iconSync) iconSync.classList.add("fa-spin");
+      const _sinMarcasLocalHoy = (typeof obtenerMapaMarcasHoyUsuario === "function")
+        ? Object.keys(obtenerMapaMarcasHoyUsuario()).length === 0
+        : false;
+      if (_sinMarcasLocalHoy && navigator.onLine) {
+        sincronizandoEstadoInicialHoy = true;
+      }
 
       renderizarMisRegistrosHoyUsuario();
 
@@ -5870,6 +6137,7 @@
         mostrarAlertaSyncReporte(true, "⚠️ Sin conexión al servidor central. Mostrando caché local.");
         if (mostrarAlerta) mostrarToast("⚠️ Mostrando datos en caché local");
       } finally {
+        sincronizandoEstadoInicialHoy = false;
         if (iconSync) iconSync.classList.remove("fa-spin");
         renderizarMisRegistrosHoyUsuario();
         if (usuarioActivo && (esUsuarioGerente(usuarioActivo) || esUsuarioAdministrador(usuarioActivo))) {
@@ -6208,13 +6476,27 @@
       const notaTolHtml = toleranciaSimuladaReporte !== null
         ? `<span class="inline-block px-2 py-0.5 mr-1.5 rounded-full bg-rose-500 text-white text-[10px] font-black">🔥 ${escaparHtml(obtenerEtiquetaToleranciaReporte())}</span>`
         : "";
+      const infoPeriodoLab = calcularInfoPeriodoLaboralReporte(filtrados, personalPermitido);
       document.getElementById("analisisTextoResumen").innerHTML =
         notaTolHtml +
-        `📊 <strong>Alcance:</strong> ${colabElegido === 'TODOS' ? 'Todo el personal supervisado' : escaparHtml(colabElegido)} (${total} marcajes, ${entradas.length} ingresos). ` +
-        `✅ <strong>Índice de Puntualidad:</strong> ${pctPuntualidad}% (${puntuales} ingresos a tiempo). ` +
-        `⏰ <strong>Tardanza Acumulada:</strong> ${tardanzasMin} min (${(tardanzasMin / 60).toFixed(2)} hrs) | ` +
-        `🍽️ <strong>Exceso Refrigerio:</strong> ${excesoRefriMin} min | ` +
-        `⚡ <strong>Horas Extras (Solo Cajeros y Administradores):</strong> ${horasExtrasMin} min (${(horasExtrasMin / 60).toFixed(2)} hrs).`;
+        `📅 <strong>Periodo:</strong> ${infoPeriodoLab.desde} al ${infoPeriodoLab.hasta} (${infoPeriodoLab.rangoRealTexto}) • ` +
+        `<strong>Días laborables:</strong> ${infoPeriodoLab.diasLaborablesTranscurridos} de ${infoPeriodoLab.diasLaborablesTotal}` +
+        (infoPeriodoLab.feriadosEnPeriodo > 0 ? ` (${infoPeriodoLab.feriadosEnPeriodo} feriado${infoPeriodoLab.feriadosEnPeriodo > 1 ? 's' : ''} descontado${infoPeriodoLab.feriadosEnPeriodo > 1 ? 's' : ''})` : '') + `. ` +
+        `📊 <strong>Alcance:</strong> ${colabElegido === 'TODOS' ? `${personalPermitido.length} supervisados` : escaparHtml(colabElegido)} (${total} marcajes, ${entradas.length} ingresos). ` +
+        `✅ <strong>Asistencia:</strong> ${infoPeriodoLab.pctAsistencia}% | <strong>Puntualidad:</strong> ${pctPuntualidad}% (${puntuales} a tiempo) | ` +
+        `🔴 <strong>Faltas:</strong> ${infoPeriodoLab.faltasTotales} | ⚠️ <strong>Incompletas:</strong> ${infoPeriodoLab.incompletasTotales} | ` +
+        `⏰ <strong>Tardanza:</strong> ${tardanzasMin} min (${(tardanzasMin / 60).toFixed(2)}h) | ` +
+        `🍽️ <strong>Exc. Refri.:</strong> ${excesoRefriMin} min.`;
+
+      if (typeof renderizarMatrizSemanalReporte === "function") {
+        renderizarMatrizSemanalReporte(personalBase, registrosPeriodoSinFiltroColab);
+      }
+      if (typeof renderizarCalendarioMensualReporte === "function") {
+        renderizarCalendarioMensualReporte(personalBase);
+      }
+      if (typeof aplicarVisibilidadSubVistaReporte === "function") {
+        aplicarVisibilidadSubVistaReporte();
+      }
 
       const contPendientes = document.getElementById("listaPendientesHoy");
       if (pendientesHoy.length === 0) {
@@ -6337,34 +6619,292 @@
       if (badgePrev) badgePrev.textContent = "VISOR DE EVIDENCIA CORPORATIVA";
     }
 
+    function abrirSedeEnSupervisionDesdeGerencia(sede) {
+      sedeFiltroGerente = sede || "TODAS";
+      cambiarPestana("REPORTE");
+      if (typeof construirBotonesSedesGerente === "function") construirBotonesSedesGerente();
+      if (typeof poblarFiltrosColaboradoresReporte === "function") poblarFiltrosColaboradoresReporte();
+      if (typeof renderizarReportes === "function") renderizarReportes();
+    }
+
+    function abrirColaboradorEnSupervisionDesdeGerencia(nombreColab, sedeColab) {
+      if (sedeColab) sedeFiltroGerente = normalizarTextoSede(sedeColab);
+      cambiarPestana("REPORTE");
+      if (typeof construirBotonesSedesGerente === "function") construirBotonesSedesGerente();
+      if (typeof poblarFiltrosColaboradoresReporte === "function") poblarFiltrosColaboradoresReporte();
+      const selColab = document.getElementById("filtroTrabajadorReporte");
+      if (selColab && nombreColab) {
+        for (let i = 0; i < selColab.options.length; i++) {
+          if (coincideIdentidadColaborador(selColab.options[i].value, nombreColab)) {
+            selColab.value = selColab.options[i].value;
+            break;
+          }
+        }
+      }
+      if (typeof renderizarReportes === "function") renderizarReportes();
+    }
+
+    function abrirWhatsappFaltanteGerencia(nombre, sede, telefono) {
+      const telLimpio = String(telefono || "").replace(/\D/g, "");
+      const numFinal = telLimpio.length === 9 ? "51" + telLimpio : telLimpio;
+      const msg = `Hola ${nombre}, te saluda Gerencia CREDIBAN (${sede}). Notamos que aún no figura tu marcaje de ENTRADA hoy (${obtenerFechaLocalIso()}). Por favor confírmanos tu estado o registra tu asistencia.`;
+      if (!numFinal) {
+        try { navigator.clipboard.writeText(msg); } catch (e) {}
+        mostrarToast("Sin celular registrado. Mensaje copiado al portapapeles.");
+        return;
+      }
+      window.open(`https://wa.me/${numFinal}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    }
+
+    function copiarResumenEjecutivoWhatsapp() {
+      const hoyIso = obtenerFechaLocalIso();
+      const regsHoy = registrosAsistenciaGlobal.filter(
+        r => normalizarFechaIsoRegistro(r.fechaIso) === hoyIso && r.nombre !== SYNC_CONFIG_MARKER
+      );
+      const lineas = [
+        `📊 *PARTE DIARIO GERENCIAL — CREDIBAN PERÚ S.A.C.*`,
+        `📅 Fecha: ${hoyIso}`,
+        ``
+      ];
+      let totSup = 0, totPres = 0, totTard = 0;
+      SEDES_HABILITADAS.forEach(sede => {
+        const sNorm = normalizarTextoSede(sede);
+        const supSede = catalogoUsuarios.filter(u =>
+          normalizarTextoSede(u.sede) === sNorm &&
+          String(u.rol || "").toUpperCase() !== "GERENTE" &&
+          colaboradorDebeMarcar(u.nombre)
+        );
+        const regsSede = regsHoy.filter(r => normalizarTextoSede(r.sede) === sNorm);
+        const presSede = supSede.filter(u => regsSede.some(r => coincideIdentidadColaborador(r.nombre, u.nombre))).length;
+        const faltSede = Math.max(0, supSede.length - presSede);
+        const tardMin = regsSede.reduce((a, r) => a + (Number(r.minutosTardanza) || 0), 0);
+        const pct = supSede.length > 0 ? Math.round((presSede / supSede.length) * 100) : 100;
+        totSup += supSede.length; totPres += presSede; totTard += tardMin;
+        lineas.push(`📍 *${sNorm}:* ${presSede}/${supSede.length} presentes (${pct}%) | Sin marcar: ${faltSede} | Tardanza: ${tardMin}m`);
+      });
+      const pctTot = totSup > 0 ? Math.round((totPres / totSup) * 100) : 100;
+      lineas.push(``, `✅ *TOTAL GLOBAL:* ${totPres}/${totSup} presentes (${pctTot}%) | Tardanza acumulada: ${totTard} min`);
+      const texto = lineas.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(() => mostrarToast("✅ Parte diario ejecutivo copiado para WhatsApp")).catch(() => mostrarToast("No se pudo copiar automáticamente"));
+      } else {
+        mostrarToast("Copia no soportada en este navegador");
+      }
+    }
+
     function renderizarResumenGerencialSedes() {
       const grid = document.getElementById("resumenPorSedesGrid");
       if (!grid) return;
 
       const hoyIso = obtenerFechaLocalIso();
+      const dtHoy = new Date(hoyIso + "T12:00:00");
+      const esDomingoHoy = dtHoy.getDay() === 0;
+      const esFeriadoHoy = (typeof FERIADOS_NO_LABORABLES !== "undefined" && Array.isArray(FERIADOS_NO_LABORABLES))
+        ? FERIADOS_NO_LABORABLES.includes(hoyIso)
+        : false;
+      const esNoLaborableHoy = esDomingoHoy || esFeriadoHoy;
+
+      const regsHoyGlobal = registrosAsistenciaGlobal.filter(
+        r => normalizarFechaIsoRegistro(r.fechaIso) === hoyIso && r.nombre !== SYNC_CONFIG_MARKER
+      );
+
+      let totalSupervisados = 0;
+      let totalPresentesHoy = 0;
+      let totalTardanzaMinHoy = 0;
+      let totalTardanzasCountHoy = 0;
+      const listaFaltantesHoy = [];
+
       grid.innerHTML = SEDES_HABILITADAS.map(sede => {
         const sedeNorm = normalizarTextoSede(sede);
-        const regsSedeHoy = registrosAsistenciaGlobal.filter(
-          r => normalizarTextoSede(r.sede) === sedeNorm && normalizarFechaIsoRegistro(r.fechaIso) === hoyIso && r.nombre !== SYNC_CONFIG_MARKER
+        const regsSedeHoy = regsHoyGlobal.filter(r => normalizarTextoSede(r.sede) === sedeNorm);
+        const supervisadosSede = catalogoUsuarios.filter(u =>
+          normalizarTextoSede(u.sede) === sedeNorm &&
+          String(u.rol || "").toUpperCase() !== "GERENTE" &&
+          colaboradorDebeMarcar(u.nombre)
         );
-        const adminsHoy = regsSedeHoy.filter(r => r.rol === "ADMINISTRADOR").length;
+
+        let presentesSede = 0;
+        supervisadosSede.forEach(u => {
+          const marco = regsSedeHoy.some(r => coincideIdentidadColaborador(r.nombre, u.nombre));
+          if (marco) {
+            presentesSede++;
+          } else if (!esNoLaborableHoy) {
+            listaFaltantesHoy.push({ nombre: u.nombre, sede: sedeNorm, rol: u.rol || "ASESOR", telefono: u.telefono || "" });
+          }
+        });
+
+        const faltantesSede = Math.max(0, supervisadosSede.length - presentesSede);
+        const pctAsist = supervisadosSede.length > 0 ? Math.round((presentesSede / supervisadosSede.length) * 100) : 100;
         const tardanzaSede = regsSedeHoy.reduce((acc, r) => acc + (Number(r.minutosTardanza) || 0), 0);
-        const extrasSede = regsSedeHoy.reduce((acc, r) => acc + obtenerMinutosExtrasValidos(r), 0);
+        const tardCountSede = regsSedeHoy.filter(r => (Number(r.minutosTardanza) || 0) > 0).length;
         const exoneradosSede = catalogoUsuarios.filter(u => normalizarTextoSede(u.sede) === sedeNorm && !colaboradorDebeMarcar(u.nombre)).length;
         const regla = PARAMETROS_SEDES[sedeNorm] || {};
 
+        totalSupervisados += supervisadosSede.length;
+        totalPresentesHoy += presentesSede;
+        totalTardanzaMinHoy += tardanzaSede;
+        totalTardanzasCountHoy += tardCountSede;
+
+        const barColor = pctAsist >= 90 ? "bg-emerald-500" : pctAsist >= 70 ? "bg-amber-500" : "bg-rose-500";
+
         return `
-          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5">
+          <div onclick="abrirSedeEnSupervisionDesdeGerencia('${escaparAttrJs(sedeNorm)}')" class="p-3.5 rounded-2xl border border-slate-200 hover:border-[#59B447] hover:shadow-md bg-white transition cursor-pointer space-y-2 group">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black text-[#1B4332]">📍 SEDE ${escaparHtml(sedeNorm)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">${regsSedeHoy.length} marcas hoy</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${pctAsist >= 90 ? 'bg-emerald-100 text-emerald-800' : pctAsist >= 70 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}">${pctAsist}% hoy</span>
             </div>
-            <p class="text-[11px] font-semibold text-slate-600">🛡️ Administradores hoy: <strong>${adminsHoy}</strong> | Permisos: <strong>${exoneradosSede}</strong></p>
-            <p class="text-[11px] font-semibold text-slate-600">⏰ Tardanza hoy: <strong class="${tardanzaSede > 0 ? 'text-rose-600' : 'text-emerald-600'}">${tardanzaSede} min</strong></p>
-            <p class="text-[11px] font-semibold text-slate-600">⚡ Extras (Caja/Admin): <strong class="text-blue-600">${extrasSede} min</strong></p>
-            <p class="text-[10px] text-slate-400">Horario L-V: ${escaparHtml(regla.entradaLV || '08:30')} - ${escaparHtml(regla.salidaLV || '18:30')} (Tol. ${regla.toleranciaMin ?? 0}m)</p>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all" style="width:${pctAsist}%"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-1 text-[11px] font-semibold text-slate-600">
+              <span>✅ Presentes: <strong class="text-slate-900">${presentesSede}/${supervisadosSede.length}</strong></span>
+              <span>🚨 Sin marcar: <strong class="${faltantesSede > 0 && !esNoLaborableHoy ? 'text-rose-600' : 'text-emerald-600'}">${esNoLaborableHoy ? 0 : faltantesSede}</strong></span>
+              <span>⏰ Tardanza: <strong class="${tardanzaSede > 0 ? 'text-rose-600' : 'text-emerald-600'}">${tardanzaSede} min</strong></span>
+              <span>🛡️ Permisos: <strong>${exoneradosSede}</strong></span>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px]">
+              <span class="text-slate-400">L-V: ${escaparHtml(regla.entradaLV || '08:30')}-${escaparHtml(regla.salidaLV || '18:30')} (Tol. ${regla.toleranciaMin ?? 0}m)</span>
+              <span class="font-extrabold text-[#1B4332] group-hover:text-[#59B447]">Auditar →</span>
+            </div>
           </div>`;
       }).join("");
+
+      // 1) Calcular jornadas incompletas últimos 7 días (excluyendo hoy en curso)
+      const dt7 = new Date(hoyIso + "T12:00:00");
+      dt7.setDate(dt7.getDate() - 7);
+      const hace7Iso = dt7.toISOString().slice(0, 10);
+      const mapaJornadas7d = new Map();
+      registrosAsistenciaGlobal.forEach(r => {
+        if (!r || r.nombre === SYNC_CONFIG_MARKER) return;
+        const f = normalizarFechaIsoRegistro(r.fechaIso);
+        if (!f || f < hace7Iso || f >= hoyIso) return;
+        const k = `${String(r.nombre || "").toUpperCase()}__${f}`;
+        if (!mapaJornadas7d.has(k)) mapaJornadas7d.set(k, { ent: false, sal: false });
+        const t = String(r.tipo || "").toUpperCase();
+        if (t.includes("ENTRADA")) mapaJornadas7d.get(k).ent = true;
+        if (t.includes("SALIDA FINAL")) mapaJornadas7d.get(k).sal = true;
+      });
+      let incompletas7d = 0;
+      mapaJornadas7d.forEach(v => { if (v.ent && !v.sal) incompletas7d++; });
+
+      // 2) Renderizar Semáforo Ejecutivo Global de Hoy
+      const kpiStrip = document.getElementById("gerenciaKpiStripHoy");
+      if (kpiStrip) {
+        const pctGlobal = totalSupervisados > 0 ? Math.round((totalPresentesHoy / totalSupervisados) * 100) : 100;
+        kpiStrip.innerHTML = `
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <p class="text-[10px] font-black uppercase text-emerald-700">Asistencia Hoy (Global)</p>
+            <p class="text-lg font-black text-[#1B4332]">${totalPresentesHoy} / ${totalSupervisados} <span class="text-xs font-extrabold text-emerald-600">(${pctGlobal}%)</span></p>
+          </div>
+          <div class="p-3 rounded-2xl ${listaFaltantesHoy.length > 0 ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'} border">
+            <p class="text-[10px] font-black uppercase ${listaFaltantesHoy.length > 0 ? 'text-rose-700' : 'text-slate-500'}">Sin Marcar Ingreso Hoy</p>
+            <p class="text-lg font-black ${listaFaltantesHoy.length > 0 ? 'text-rose-700' : 'text-emerald-700'}">${esNoLaborableHoy ? 'No laborable' : listaFaltantesHoy.length}</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+            <p class="text-[10px] font-black uppercase text-amber-800">Tardanzas de Hoy</p>
+            <p class="text-lg font-black text-amber-900">${totalTardanzasCountHoy} <span class="text-xs font-extrabold text-amber-700">(${totalTardanzaMinHoy} min)</span></p>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[10px] font-black uppercase text-slate-500">Sin Salida Final (Últ. 7d)</p>
+            <p class="text-lg font-black ${incompletas7d > 0 ? 'text-amber-700' : 'text-emerald-700'}">${incompletas7d}</p>
+          </div>`;
+      }
+
+      // 3) Renderizar Alerta en Tiempo Real: Sin Marcar Ingreso Hoy
+      const contFalt = document.getElementById("gerenciaAlertasFaltantesHoy");
+      const badgeFalt = document.getElementById("badgeContadorFaltantesHoy");
+      if (badgeFalt) badgeFalt.textContent = esNoLaborableHoy ? "Feriado / Dom" : `${listaFaltantesHoy.length} pendiente(s)`;
+      if (contFalt) {
+        if (esNoLaborableHoy) {
+          contFalt.innerHTML = `<div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-800">📅 Hoy (${hoyIso}) es día no laborable / feriado. No se contabilizan ausencias.</div>`;
+        } else if (listaFaltantesHoy.length === 0) {
+          contFalt.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">✅ Todo el personal supervisado en las sedes habilitadas ya registró su asistencia hoy.</div>`;
+        } else {
+          contFalt.innerHTML = listaFaltantesHoy.map(f => `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-rose-50/60 border border-rose-100">
+              <div class="min-w-0">
+                <p class="text-xs font-black text-slate-800 truncate">${escaparHtml(f.nombre)}</p>
+                <p class="text-[10px] font-bold text-slate-500">📍 ${escaparHtml(f.sede)} • ${escaparHtml(f.rol)}</p>
+              </div>
+              <button type="button" onclick="abrirWhatsappFaltanteGerencia('${escaparAttrJs(f.nombre)}','${escaparAttrJs(f.sede)}','${escaparAttrJs(f.telefono)}')" class="px-2.5 py-1 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white text-[10px] font-black shrink-0 cursor-pointer">
+                <i class="fa-brands fa-whatsapp mr-1"></i> Consultar
+              </button>
+            </div>`).join("");
+        }
+      }
+
+      // 4) Renderizar Pulso Mensual: Top Puntualidad vs Focos de Atención
+      const contRank = document.getElementById("gerenciaRankingMensual");
+      const subRank = document.getElementById("subtituloRankingMensual");
+      if (contRank) {
+        const inicioMes = hoyIso.slice(0, 7) + "-01";
+        const fechasMesTrans = (typeof enumerarFechasIsoRango === "function")
+          ? enumerarFechasIsoRango(inicioMes, hoyIso)
+          : [hoyIso];
+        const sedeRefMes = SEDES_HABILITADAS[0] || "HUACHO";
+        let diasLabMesCount = 0;
+        let feriadosMesCount = 0;
+        fechasMesTrans.forEach(f => {
+          if (Array.isArray(FERIADOS_NO_LABORABLES) && FERIADOS_NO_LABORABLES.includes(f)) feriadosMesCount++;
+          if (typeof esFechaLaborableParaSede === "function" ? esFechaLaborableParaSede(f, sedeRefMes) : (new Date(f + "T12:00:00").getDay() !== 0)) {
+            diasLabMesCount++;
+          }
+        });
+        const diasLabMes = Math.max(1, diasLabMesCount);
+        if (subRank) {
+          subRank.textContent = `Mes actual (${inicioMes} al ${hoyIso}): ${diasLabMes} días laborables transcurridos (${feriadosMesCount} feriado(s) descontado(s)).`;
+        }
+
+        const regsMes = registrosAsistenciaGlobal.filter(r => {
+          if (!r || r.nombre === SYNC_CONFIG_MARKER) return false;
+          const f = normalizarFechaIsoRegistro(r.fechaIso);
+          return f >= inicioMes && f <= hoyIso;
+        });
+
+        const supervisadosAll = catalogoUsuarios.filter(u =>
+          SEDES_HABILITADAS.includes(normalizarTextoSede(u.sede)) &&
+          String(u.rol || "").toUpperCase() !== "GERENTE" &&
+          colaboradorDebeMarcar(u.nombre)
+        );
+
+        const metricasMes = supervisadosAll.map(u => {
+          const rUser = regsMes.filter(r => coincideIdentidadColaborador(r.nombre, u.nombre));
+          const diasSet = new Set(rUser.map(r => normalizarFechaIsoRegistro(r.fechaIso)).filter(Boolean));
+          const diasAsist = diasSet.size;
+          const faltas = Math.max(0, diasLabMes - diasAsist);
+          const tardMin = rUser.reduce((a, r) => a + (Number(r.minutosTardanza) || 0), 0);
+          const pct = Math.min(100, Math.round((diasAsist / diasLabMes) * 100));
+          return { nombre: u.nombre, sede: normalizarTextoSede(u.sede), diasAsist, faltas, tardMin, pct };
+        });
+
+        const topPuntuales = [...metricasMes]
+          .filter(m => m.diasAsist > 0)
+          .sort((a, b) => (b.pct - a.pct) || (a.tardMin - b.tardMin))
+          .slice(0, 5);
+
+        const focosAtencion = [...metricasMes]
+          .filter(m => m.tardMin > 0 || m.faltas > 0)
+          .sort((a, b) => (b.faltas - a.faltas) || (b.tardMin - a.tardMin))
+          .slice(0, 5);
+
+        contRank.innerHTML = `
+          <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+            <p class="text-[11px] font-black text-emerald-900">🏆 Top Puntualidad del Mes</p>
+            ${topPuntuales.length === 0 ? '<p class="text-[11px] text-slate-500">Sin registros en el mes aún.</p>' : topPuntuales.map((m, idx) => `
+              <div onclick="abrirColaboradorEnSupervisionDesdeGerencia('${escaparAttrJs(m.nombre)}','${escaparAttrJs(m.sede)}')" class="flex items-center justify-between gap-1 text-[11px] p-1.5 rounded-lg bg-white hover:bg-emerald-100/60 cursor-pointer transition">
+                <span class="font-bold text-slate-800 truncate">${idx + 1}. ${escaparHtml(m.nombre)} <span class="text-[9px] text-slate-400">(${escaparHtml(m.sede)})</span></span>
+                <span class="font-black text-emerald-700 shrink-0">${m.pct}% • ${m.tardMin}m</span>
+              </div>`).join("")}
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+            <p class="text-[11px] font-black text-amber-900">⚠️ Focos de Atención (Faltas / Tardanzas)</p>
+            ${focosAtencion.length === 0 ? '<p class="text-[11px] text-emerald-700 font-semibold">Excelente: sin alertas en el mes.</p>' : focosAtencion.map((m, idx) => `
+              <div onclick="abrirColaboradorEnSupervisionDesdeGerencia('${escaparAttrJs(m.nombre)}','${escaparAttrJs(m.sede)}')" class="flex items-center justify-between gap-1 text-[11px] p-1.5 rounded-lg bg-white hover:bg-amber-100/60 cursor-pointer transition">
+                <span class="font-bold text-slate-800 truncate">${idx + 1}. ${escaparHtml(m.nombre)} <span class="text-[9px] text-slate-400">(${escaparHtml(m.sede)})</span></span>
+                <span class="font-black text-rose-700 shrink-0">${m.faltas}F • ${m.tardMin}m</span>
+              </div>`).join("")}
+          </div>`;
+      }
     }
 
     /***************************************************************************
@@ -6801,7 +7341,643 @@
       return "";
     }
 
-    async function exportarReporteAsistenciaPDF() {
+    /***************************************************************************
+     * 16.5. MOTOR EJECUTIVO: DÍAS LABORABLES, FALTAS, MATRIZ SEMANAL Y MI CALENDARIO
+     ***************************************************************************/
+    let subVistaReporteActiva = "MATRIZ"; // MATRIZ | CALENDARIO | TARJETAS | TABLA
+    let calendarioReporteAnio = new Date().getFullYear();
+    let calendarioReporteMes = new Date().getMonth(); // 0..11
+    let calendarioDiaSeleccionadoIso = obtenerFechaLocalIso();
+
+    function obtenerLimitesPeriodoReporte() {
+      const hoyIso = obtenerFechaLocalIso();
+      if (modoFechaReporte === "HOY") return { desde: hoyIso, hasta: hoyIso };
+      if (modoFechaReporte === "DIA") {
+        const f = document.getElementById("filtroFechaExacta")?.value || hoyIso;
+        return { desde: f, hasta: f };
+      }
+      if (modoFechaReporte === "SEMANA") {
+        const ref = document.getElementById("filtroFechaSemanaRef")?.value || hoyIso;
+        const rng = obtenerRangoSemanaIso(ref);
+        return { desde: rng.inicio, hasta: rng.fin };
+      }
+      if (modoFechaReporte === "MES") {
+        const ym = document.getElementById("filtroMesAnio")?.value || hoyIso.slice(0, 7);
+        const [a, m] = ym.split("-").map(Number);
+        const ultimo = new Date(a, m, 0).getDate();
+        return { desde: `${ym}-01`, hasta: `${ym}-${String(ultimo).padStart(2, "0")}` };
+      }
+      if (modoFechaReporte === "RANGO") {
+        const d = document.getElementById("filtroDesde")?.value || hoyIso;
+        const h = document.getElementById("filtroHasta")?.value || hoyIso;
+        return d <= h ? { desde: d, hasta: h } : { desde: h, hasta: d };
+      }
+      return { desde: hoyIso, hasta: hoyIso };
+    }
+
+    function enumerarFechasIsoRango(desdeIso, hastaIso) {
+      const lista = [];
+      if (!desdeIso || !hastaIso || desdeIso > hastaIso) return lista;
+      const [y1, m1, d1] = desdeIso.split("-").map(Number);
+      const [y2, m2, d2] = hastaIso.split("-").map(Number);
+      const cur = new Date(y1, m1 - 1, d1);
+      const fin = new Date(y2, m2 - 1, d2);
+      let guard = 0;
+      while (cur <= fin && guard < 120) {
+        lista.push(obtenerFechaLocalIso(cur));
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+      }
+      return lista;
+    }
+
+    function obtenerCodigoDiaSemanaIso(fechaIso) {
+      const [y, m, d] = String(fechaIso || "").split("-").map(Number);
+      if (!y || !m || !d) return "LUN";
+      const dt = new Date(y, m - 1, d);
+      return ["DOM", "LUN", "MAR", "MIE", "JUE", "VIE", "SAB"][dt.getDay()];
+    }
+
+    function esFechaLaborableParaSede(fechaIso, sede) {
+      if (!fechaIso) return false;
+      if (Array.isArray(FERIADOS_NO_LABORABLES) && FERIADOS_NO_LABORABLES.includes(fechaIso)) return false;
+      const cod = obtenerCodigoDiaSemanaIso(fechaIso);
+      const regla = PARAMETROS_SEDES[normalizarTextoSede(sede)] || { diasLaborables: ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB"] };
+      const dias = Array.isArray(regla.diasLaborables) ? regla.diasLaborables : ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB"];
+      return dias.includes(cod);
+    }
+
+    function calcularInfoPeriodoLaboralReporte(registrosFiltrados, personalSupervisado) {
+      const hoyIso = obtenerFechaLocalIso();
+      const lim = obtenerLimitesPeriodoReporte();
+      const fechas = enumerarFechasIsoRango(lim.desde, lim.hasta);
+      const sedeRef = (esUsuarioGerente(usuarioActivo) && sedeFiltroGerente !== "TODAS")
+        ? sedeFiltroGerente
+        : (usuarioActivo?.sedeOperativa || SEDES_HABILITADAS[0] || "HUACHO");
+
+      let diasLaborablesTotal = 0;
+      let diasLaborablesTranscurridos = 0;
+      let feriadosEnPeriodo = 0;
+      const fechasLabTranscurridas = [];
+
+      fechas.forEach(f => {
+        const esFer = Array.isArray(FERIADOS_NO_LABORABLES) && FERIADOS_NO_LABORABLES.includes(f);
+        if (esFer) feriadosEnPeriodo++;
+        if (esFechaLaborableParaSede(f, sedeRef)) {
+          diasLaborablesTotal++;
+          if (f <= hoyIso) {
+            diasLaborablesTranscurridos++;
+            fechasLabTranscurridas.push(f);
+          }
+        }
+      });
+
+      const fechasConReg = [...new Set((registrosFiltrados || []).map(r => normalizarFechaIsoRegistro(r.fechaIso)).filter(Boolean))].sort();
+      const rangoRealTexto = fechasConReg.length > 0
+        ? `registros del ${fechasConReg[0]} al ${fechasConReg[fechasConReg.length - 1]}`
+        : "sin registros en el rango";
+
+      let faltasTotales = 0;
+      let asistenciasEsperadas = 0;
+      let asistenciasLogradas = 0;
+      let incompletasTotales = 0;
+
+      (personalSupervisado || []).forEach(u => {
+        if (!colaboradorDebeMarcar(u.nombre)) return;
+        const regsU = (registrosFiltrados || []).filter(r => coincideIdentidadColaborador(r.nombre, u.nombre));
+        fechasLabTranscurridas.forEach(f => {
+          if (!esFechaLaborableParaSede(f, u.sede)) return;
+          asistenciasEsperadas++;
+          const delDia = regsU.filter(r => normalizarFechaIsoRegistro(r.fechaIso) === f);
+          const tieneEnt = delDia.some(r => r.tipo === "ENTRADA");
+          const tieneSal = delDia.some(r => r.tipo === "SALIDA FINAL");
+          if (tieneEnt || delDia.length > 0) {
+            asistenciasLogradas++;
+            if (f < hoyIso && tieneEnt && !tieneSal) incompletasTotales++;
+          } else {
+            faltasTotales++;
+          }
+        });
+      });
+
+      const pctAsistencia = asistenciasEsperadas > 0 ? Math.round((asistenciasLogradas / asistenciasEsperadas) * 100) : 100;
+
+      return {
+        desde: lim.desde,
+        hasta: lim.hasta,
+        primerRegistro: fechasConReg[0] || "",
+        ultimoRegistro: fechasConReg[fechasConReg.length - 1] || "",
+        rangoRealTexto,
+        diasLaborablesTotal,
+        diasLaborablesTranscurridos,
+        feriadosEnPeriodo,
+        faltasTotales,
+        incompletasTotales,
+        pctAsistencia,
+        fechasLabTranscurridas
+      };
+    }
+
+    function cambiarSubVistaReporte(vista) {
+      subVistaReporteActiva = vista;
+      formatoReporteTabla = (vista === "TABLA");
+      aplicarVisibilidadSubVistaReporte();
+      if (vista === "CALENDARIO") {
+        const personalBase = obtenerPersonalPermitidoSupervision();
+        renderizarCalendarioMensualReporte(personalBase);
+      }
+    }
+
+    function aplicarVisibilidadSubVistaReporte() {
+      const mapaCont = {
+        MATRIZ: "contenedorMatrizReporte",
+        CALENDARIO: "contenedorCalendarioReporte",
+        TARJETAS: "contenedorTarjetasReporte",
+        TABLA: "contenedorTablaReporte"
+      };
+      Object.keys(mapaCont).forEach(k => {
+        const el = document.getElementById(mapaCont[k]);
+        if (el) el.classList.toggle("hidden", k !== subVistaReporteActiva);
+        const btn = document.getElementById("btnSubVista_" + k);
+        if (btn) {
+          btn.className = (k === subVistaReporteActiva)
+            ? "px-3 py-1.5 rounded-xl text-xs font-black bg-[#1B4332] text-white shadow-sm transition cursor-pointer"
+            : "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 transition cursor-pointer";
+        }
+      });
+    }
+
+    function filtrarPersonalParaMatriz(personalBase) {
+      const obligacionFiltro = document.getElementById("filtroObligacionReporte")?.value || "OBLIGADOS";
+      const colabFiltro = document.getElementById("filtroTrabajadorReporte")?.value || "TODOS";
+      const equipoFiltro = document.getElementById("filtroEquipoReporte")?.value || "TODOS";
+
+      return (personalBase || []).filter(u => {
+        if (u.rol === "GERENTE") return false;
+        const sup = colaboradorDebeMarcar(u.nombre);
+        if (obligacionFiltro === "OBLIGADOS" && !sup) return false;
+        if (obligacionFiltro === "EXONERADOS" && sup) return false;
+        if (colabFiltro !== "TODOS" && !coincideIdentidadColaborador(u.nombre, colabFiltro)) return false;
+        if (equipoFiltro !== "TODOS" && String(u.equipo || "").toUpperCase() !== equipoFiltro && !(equipoFiltro === "CAJA" && u.rol === "CAJERO")) return false;
+        return true;
+      }).sort((a, b) => a.nombre.localeCompare(b.nombre));
+    }
+
+    function obtenerResumenDiaColaborador(nombre, sede, fechaIso) {
+      const hoyIso = obtenerFechaLocalIso();
+      const regsDia = registrosAsistenciaGlobal.filter(r =>
+        coincideIdentidadColaborador(r.nombre, nombre) &&
+        normalizarFechaIsoRegistro(r.fechaIso) === fechaIso
+      );
+      const cron = [...regsDia].reverse();
+      const entrada = cron.find(r => r.tipo === "ENTRADA") || null;
+      const salRef = cron.find(r => r.tipo === "SALIDA REFRIGERIO") || null;
+      const retRef = cron.find(r => r.tipo === "RETORNO REFRIGERIO") || null;
+      const salFin = [...cron].reverse().find(r => r.tipo === "SALIDA FINAL") || null;
+      const minTard = entrada ? obtenerMinutosTardanzaEfectivos(entrada) : 0;
+      const esFeriado = Array.isArray(FERIADOS_NO_LABORABLES) && FERIADOS_NO_LABORABLES.includes(fechaIso);
+      const esDom = obtenerCodigoDiaSemanaIso(fechaIso) === "DOM";
+      const esSab = obtenerCodigoDiaSemanaIso(fechaIso) === "SAB";
+      const esLaborable = esFechaLaborableParaSede(fechaIso, sede);
+      const supervisado = colaboradorDebeMarcar(nombre);
+
+      const completa = Boolean(entrada && salFin && (!salRef || retRef));
+      const esFuturo = fechaIso > hoyIso;
+      const esHoy = fechaIso === hoyIso;
+
+      let estado = "SIN_DATO";
+      if (esFeriado) estado = "FERIADO";
+      else if (!esLaborable || esDom) estado = "NO_LABORABLE";
+      else if (!supervisado && !entrada && regsDia.length === 0) estado = "PERMISO";
+      else if (esFuturo) estado = "FUTURO";
+      else if (!entrada && regsDia.length === 0) estado = esHoy ? "PENDIENTE" : "FALTA";
+      else if (minTard > 0) estado = "TARDANZA";
+      else if (!esHoy && !salFin) estado = "INCOMPLETO";
+      else estado = "PUNTUAL";
+
+      return {
+        fechaIso,
+        regsDia: cron,
+        entrada,
+        salRef,
+        retRef,
+        salFin,
+        minTard,
+        completa,
+        esFeriado,
+        esSab,
+        esLaborable,
+        supervisado,
+        estado
+      };
+    }
+
+    function renderizarMatrizSemanalReporte(personalBase) {
+      const thead = document.getElementById("theadMatrizReporte");
+      const tbody = document.getElementById("tbodyMatrizReporte");
+      const badge = document.getElementById("badgeRangoMatrizReporte");
+      if (!thead || !tbody) return;
+
+      const hoyIso = obtenerFechaLocalIso();
+      let lim = obtenerLimitesPeriodoReporte();
+      if (modoFechaReporte === "HOY" || modoFechaReporte === "DIA") {
+        const rngSem = obtenerRangoSemanaIso(lim.desde);
+        lim = { desde: rngSem.inicio, hasta: rngSem.fin };
+      }
+
+      const todasFechas = enumerarFechasIsoRango(lim.desde, lim.hasta);
+      const fechasMostrar = todasFechas.filter(f => obtenerCodigoDiaSemanaIso(f) !== "DOM");
+      if (badge) badge.textContent = `${lim.desde} al ${lim.hasta} (${fechasMostrar.length} días)`;
+
+      const personal = filtrarPersonalParaMatriz(personalBase);
+      if (personal.length === 0 || fechasMostrar.length === 0) {
+        thead.innerHTML = "";
+        tbody.innerHTML = `<tr><td class="p-6 text-center text-xs font-bold text-slate-400">No hay colaboradores para el filtro seleccionado.</td></tr>`;
+        return;
+      }
+
+      const nombresDiaCorto = { LUN: "Lun", MAR: "Mar", MIE: "Mié", JUE: "Jue", VIE: "Vie", SAB: "Sáb", DOM: "Dom" };
+
+      thead.innerHTML = `
+        <tr class="bg-[#1B4332] text-white text-[10px] uppercase">
+          <th class="p-2.5 min-w-[190px] matriz-sticky-head">Colaborador / Sede</th>
+          ${fechasMostrar.map(f => {
+            const cod = nombresDiaCorto[obtenerCodigoDiaSemanaIso(f)] || "";
+            const dd = f.slice(8, 10);
+            const mm = f.slice(5, 7);
+            const esHoy = f === hoyIso;
+            const esFer = Array.isArray(FERIADOS_NO_LABORABLES) && FERIADOS_NO_LABORABLES.includes(f);
+            return `<th class="p-2 text-center min-w-[74px] ${esHoy ? 'bg-[#59B447] text-white' : (esFer ? 'bg-sky-900 text-sky-200' : '')}">
+              <div class="font-black">${cod} ${dd}/${mm}</div>
+              ${esFer ? '<div class="text-[8px] font-bold text-sky-300">FERIADO</div>' : (esHoy ? '<div class="text-[8px] font-bold">HOY</div>' : '')}
+            </th>`;
+          }).join("")}
+          <th class="p-2 text-center min-w-[66px] bg-[#0F291E]">Asist.</th>
+          <th class="p-2 text-center min-w-[60px] bg-[#0F291E]">Faltas</th>
+        </tr>`;
+
+      tbody.innerHTML = personal.map(u => {
+        let asist = 0;
+        let faltas = 0;
+        let labTransc = 0;
+        const nombreEsc = escaparHtml(u.nombre).replace(/'/g, "\'");
+        const sedeEsc = escaparHtml(u.sede).replace(/'/g, "\'");
+
+        const celdas = fechasMostrar.map(f => {
+          const info = obtenerResumenDiaColaborador(u.nombre, u.sede, f);
+          if (info.esLaborable && f <= hoyIso) {
+            labTransc++;
+            if (info.entrada || info.regsDia.length > 0) asist++;
+            else if (info.supervisado && f < hoyIso) faltas++;
+          }
+
+          let cls = "bg-slate-50 text-slate-400 border-slate-200";
+          let txtTop = "—";
+          let txtSub = "";
+
+          if (info.estado === "PUNTUAL") {
+            cls = "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300";
+            txtTop = `✓ ${info.entrada ? info.entrada.horaTexto.replace(/:\d{2}\s*/, " ").trim().slice(0, 8) : "OK"}`;
+            txtSub = info.completa ? "Completo" : (f === hoyIso ? "En curso" : "OK");
+          } else if (info.estado === "TARDANZA") {
+            cls = "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300";
+            txtTop = `+${info.minTard}m`;
+            txtSub = info.completa ? "Comp." : (f === hoyIso ? "En curso" : "Inc.");
+          } else if (info.estado === "INCOMPLETO") {
+            cls = "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300";
+            txtTop = `✓ ${info.entrada ? info.entrada.horaTexto.slice(0, 5) : ""}`;
+            txtSub = "Sin salida";
+          } else if (info.estado === "FALTA") {
+            cls = "bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-300";
+            txtTop = "FALTA";
+            txtSub = "0 marcas";
+          } else if (info.estado === "PENDIENTE") {
+            cls = "bg-slate-50 hover:bg-slate-100 text-slate-500 border-slate-200";
+            txtTop = "Pend.";
+            txtSub = "Hoy";
+          } else if (info.estado === "FERIADO") {
+            cls = "bg-sky-50 text-sky-700 border-sky-200";
+            txtTop = "FER";
+            txtSub = "No lab.";
+          } else if (info.estado === "PERMISO") {
+            cls = "bg-sky-50 text-sky-700 border-sky-200";
+            txtTop = "PERM";
+            txtSub = "Exon.";
+          }
+
+          return `<td class="p-1 text-center">
+            <button type="button" onclick="abrirModalDetalleDiaColaborador('${nombreEsc}', '${sedeEsc}', '${f}')" class="w-full px-1.5 py-1.5 rounded-lg border text-[10px] leading-tight transition cursor-pointer ${cls}">
+              <span class="block font-black">${escaparHtml(txtTop)}</span>
+              ${txtSub ? `<span class="block text-[9px] font-semibold opacity-80">${escaparHtml(txtSub)}</span>` : ""}
+            </button>
+          </td>`;
+        }).join("");
+
+        return `<tr class="hover:bg-slate-50/70">
+          <td class="p-2.5 matriz-sticky-col">
+            <p class="font-black text-slate-800 text-[11px] truncate max-w-[180px]" title="${escaparHtml(u.nombre)}">${escaparHtml(u.nombre)}</p>
+            <p class="text-[9px] font-bold text-slate-400">${escaparHtml(u.rol)} • ${escaparHtml(u.sede)}</p>
+          </td>
+          ${celdas}
+          <td class="p-2 text-center font-black text-emerald-700 bg-emerald-50/40">${asist}/${labTransc}</td>
+          <td class="p-2 text-center font-black ${faltas > 0 ? 'text-rose-600 bg-rose-50/60' : 'text-slate-400'}">${faltas}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function navegarMesCalendarioReporte(delta) {
+      calendarioReporteMes += delta;
+      if (calendarioReporteMes < 0) { calendarioReporteMes = 11; calendarioReporteAnio--; }
+      if (calendarioReporteMes > 11) { calendarioReporteMes = 0; calendarioReporteAnio++; }
+      const personalBase = obtenerPersonalPermitidoSupervision();
+      renderizarCalendarioMensualReporte(personalBase);
+    }
+
+    function irMesActualCalendarioReporte() {
+      const hoy = new Date();
+      calendarioReporteAnio = hoy.getFullYear();
+      calendarioReporteMes = hoy.getMonth();
+      calendarioDiaSeleccionadoIso = obtenerFechaLocalIso(hoy);
+      const personalBase = obtenerPersonalPermitidoSupervision();
+      renderizarCalendarioMensualReporte(personalBase);
+    }
+
+    function seleccionarDiaCalendarioReporte(fechaIso) {
+      calendarioDiaSeleccionadoIso = fechaIso;
+      const personalBase = obtenerPersonalPermitidoSupervision();
+      renderizarCalendarioMensualReporte(personalBase);
+    }
+
+    function renderizarCalendarioMensualReporte(personalBase) {
+      const grid = document.getElementById("gridDiasCalendarioReporte");
+      const tituloMes = document.getElementById("tituloMesCalendarioReporte");
+      const resumenMes = document.getElementById("resumenMesCalendarioReporte");
+      if (!grid || !tituloMes) return;
+
+      const meses = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+      tituloMes.textContent = `${meses[calendarioReporteMes]} ${calendarioReporteAnio}`;
+
+      const personal = filtrarPersonalParaMatriz(personalBase);
+      const hoyIso = obtenerFechaLocalIso();
+      const primerDia = new Date(calendarioReporteAnio, calendarioReporteMes, 1);
+      const diasEnMes = new Date(calendarioReporteAnio, calendarioReporteMes + 1, 0).getDate();
+      const offsetLun = (primerDia.getDay() + 6) % 7;
+
+      let htmlCeldas = "";
+      for (let e = 0; e < offsetLun; e++) {
+        htmlCeldas += `<div class="min-h-[68px] rounded-xl bg-slate-50/50 border border-slate-100"></div>`;
+      }
+
+      let diasLabMes = 0;
+      let ferMes = 0;
+      const unSoloColab = personal.length === 1 ? personal[0] : null;
+
+      for (let d = 1; d <= diasEnMes; d++) {
+        const fIso = `${calendarioReporteAnio}-${String(calendarioReporteMes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const esHoy = fIso === hoyIso;
+        const esSel = fIso === calendarioDiaSeleccionadoIso;
+        const esFer = Array.isArray(FERIADOS_NO_LABORABLES) && FERIADOS_NO_LABORABLES.includes(fIso);
+        const esDom = obtenerCodigoDiaSemanaIso(fIso) === "DOM";
+        if (esFer) ferMes++;
+        if (!esDom && !esFer) diasLabMes++;
+
+        let punt = 0, tard = 0, falt = 0;
+        personal.forEach(u => {
+          const inf = obtenerResumenDiaColaborador(u.nombre, u.sede, fIso);
+          if (inf.estado === "PUNTUAL") punt++;
+          else if (inf.estado === "TARDANZA" || inf.estado === "INCOMPLETO") tard++;
+          else if (inf.estado === "FALTA") falt++;
+        });
+
+        let contenido = "";
+        if (esFer) {
+          contenido = `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 text-[9px] font-black">FERIADO</span>`;
+        } else if (esDom) {
+          contenido = `<span class="text-[9px] font-bold text-slate-300">Descanso</span>`;
+        } else if (unSoloColab) {
+          const inf = obtenerResumenDiaColaborador(unSoloColab.nombre, unSoloColab.sede, fIso);
+          if (inf.estado === "PUNTUAL") contenido = `<span class="block px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black">✓ ${escaparHtml((inf.entrada?.horaTexto || "").slice(0, 5))}</span>`;
+          else if (inf.estado === "TARDANZA") contenido = `<span class="block px-1 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-black">+${inf.minTard}m</span>`;
+          else if (inf.estado === "INCOMPLETO") contenido = `<span class="block px-1 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-black">Sin sal.</span>`;
+          else if (inf.estado === "FALTA") contenido = `<span class="block px-1 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-black">FALTA</span>`;
+          else if (inf.estado === "PERMISO") contenido = `<span class="block px-1 py-0.5 rounded bg-sky-100 text-sky-700 text-[9px] font-black">PERM</span>`;
+        } else if (fIso <= hoyIso) {
+          contenido = `<div class="flex flex-wrap gap-0.5 justify-center mt-0.5">
+            ${punt > 0 ? `<span class="px-1 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black">${punt}✓</span>` : ""}
+            ${tard > 0 ? `<span class="px-1 rounded bg-amber-100 text-amber-800 text-[9px] font-black">${tard}!</span>` : ""}
+            ${falt > 0 ? `<span class="px-1 rounded bg-rose-100 text-rose-700 text-[9px] font-black">${falt}✗</span>` : ""}
+          </div>`;
+        }
+
+        htmlCeldas += `
+          <button type="button" onclick="seleccionarDiaCalendarioReporte('${fIso}')" class="min-h-[68px] p-1.5 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${esSel ? 'border-2 border-[#1B4332] bg-emerald-50/70 ring-2 ring-[#59B447]/30' : (esHoy ? 'border-[#59B447] bg-emerald-50/30' : (esDom ? 'border-slate-100 bg-slate-50/70' : 'border-slate-200 bg-white hover:border-emerald-300'))}">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black ${esDom ? 'text-rose-400' : (esHoy ? 'text-[#59B447]' : 'text-slate-700')}">${d}</span>
+              ${esHoy ? '<span class="w-1.5 h-1.5 rounded-full bg-[#59B447]"></span>' : ''}
+            </div>
+            <div class="w-full text-center">${contenido}</div>
+          </button>`;
+      }
+
+      grid.innerHTML = htmlCeldas;
+      if (resumenMes) resumenMes.textContent = `${diasLabMes} días laborables en el mes • ${ferMes} feriado(s) no laborable(s)`;
+
+      const tituloDet = document.getElementById("tituloDetalleDiaCalendario");
+      const badgeDet = document.getElementById("badgeResumenDiaCalendario");
+      const listaDet = document.getElementById("listaRegistrosDiaCalendario");
+      if (!listaDet) return;
+
+      const fSel = calendarioDiaSeleccionadoIso || hoyIso;
+      if (tituloDet) tituloDet.innerHTML = `<i class="fa-solid fa-calendar-check mr-1 text-[#59B447]"></i> Registros del ${escaparHtml(fSel)}`;
+
+      const esFerSel = Array.isArray(FERIADOS_NO_LABORABLES) && FERIADOS_NO_LABORABLES.includes(fSel);
+      if (esFerSel) {
+        if (badgeDet) badgeDet.textContent = "Feriado No Laborable";
+        listaDet.innerHTML = `<div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800">📅 ${escaparHtml(fSel)} figura como Feriado No Laborable en la configuración de Gerencia.</div>`;
+        return;
+      }
+
+      let okCount = 0;
+      listaDet.innerHTML = personal.map(u => {
+        const inf = obtenerResumenDiaColaborador(u.nombre, u.sede, fSel);
+        if (inf.entrada || inf.regsDia.length > 0) okCount++;
+        const nombreEsc = escaparHtml(u.nombre).replace(/'/g, "\'");
+        const sedeEsc = escaparHtml(u.sede).replace(/'/g, "\'");
+        const badgeEst = inf.estado === "PUNTUAL"
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">✓ Puntual${inf.completa ? ' • Completo' : ''}</span>`
+          : inf.estado === "TARDANZA"
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">+${inf.minTard}m tardanza</span>`
+          : inf.estado === "INCOMPLETO"
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">⚠️ Jornada incompleta</span>`
+          : inf.estado === "FALTA"
+          ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black">❌ Falta</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">${escaparHtml(inf.estado)}</span>`;
+
+        return `<div onclick="abrirModalDetalleDiaColaborador('${nombreEsc}', '${sedeEsc}', '${fSel}')" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-300 bg-white flex flex-wrap items-center justify-between gap-2 cursor-pointer transition">
+          <div>
+            <p class="text-xs font-black text-slate-800">${escaparHtml(u.nombre)} <span class="text-[10px] font-bold text-slate-400">(${escaparHtml(u.sede)} • ${escaparHtml(u.rol)})</span></p>
+            <p class="text-[10px] font-semibold text-slate-500 mt-0.5">
+              Ent: <strong>${escaparHtml(inf.entrada?.horaTexto || "--:--")}</strong> •
+              Sal.Ref: <strong>${escaparHtml(inf.salRef?.horaTexto || "--:--")}</strong> •
+              Ret.Ref: <strong>${escaparHtml(inf.retRef?.horaTexto || "--:--")}</strong> •
+              Salida: <strong>${escaparHtml(inf.salFin?.horaTexto || "--:--")}</strong>
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            ${badgeEst}
+            <span class="text-[10px] font-black text-[#1B4332] underline">Ver fotos/mapa</span>
+          </div>
+        </div>`;
+      }).join("");
+      if (badgeDet) badgeDet.textContent = `${okCount} / ${personal.length} con asistencia`;
+    }
+
+    function abrirModalDetalleDiaColaborador(nombre, sede, fechaIso) {
+      const modal = document.getElementById("modalDetalleDiaColaborador");
+      const titulo = document.getElementById("modalDetalleDiaTitulo");
+      const sub = document.getElementById("modalDetalleDiaSubtitulo");
+      const cuerpo = document.getElementById("modalDetalleDiaCuerpo");
+      if (!modal || !cuerpo) return;
+
+      const inf = obtenerResumenDiaColaborador(nombre, sede, fechaIso);
+      if (sub) sub.textContent = `SEDE ${sede} • REGISTRO DIARIO AUDITABLE`;
+      if (titulo) titulo.textContent = `${nombre} • ${fechaIso}`;
+
+      const estadoBanner = inf.completa
+        ? `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-black flex items-center justify-between">
+             <span>✅ JORNADA COMPLETA (${inf.regsDia.length} marcajes registrados)</span>
+             <span>${inf.minTard > 0 ? `+${inf.minTard} min tardanza` : "Puntual (0 min)"}</span>
+           </div>`
+        : (inf.regsDia.length > 0
+          ? `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-black flex items-center justify-between">
+               <span>⚠️ JORNADA INCOMPLETA (${inf.regsDia.length} marcajes — falta cierre o paso)</span>
+               <span>${inf.minTard > 0 ? `+${inf.minTard} min tardanza` : "Entrada puntual"}</span>
+             </div>`
+          : `<div class="p-3 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 text-xs font-black">
+               ${inf.esFeriado ? "📅 FERIADO NO LABORABLE (Sin obligación de marcaje)" : (!inf.supervisado ? "🛡️ COLABORADOR CON PERMISO ESPECIAL" : "❌ SIN REGISTROS EN ESTA FECHA (FALTA)")}
+             </div>`);
+
+      const pasos = [
+        { key: "ENTRADA", titulo: "1. Entrada", reg: inf.entrada },
+        { key: "SALIDA REFRIGERIO", titulo: "2. Salida a Refrigerio", reg: inf.salRef },
+        { key: "RETORNO REFRIGERIO", titulo: "3. Retorno de Refrigerio", reg: inf.retRef },
+        { key: "SALIDA FINAL", titulo: "4. Salida Final", reg: inf.salFin }
+      ];
+
+      const cardsPasos = pasos.map(p => {
+        if (!p.reg) {
+          return `<div class="p-3 rounded-2xl bg-slate-50 border border-dashed border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-black text-slate-400">${p.titulo}</span>
+            <span class="text-[10px] font-bold text-slate-400">Sin registro</span>
+          </div>`;
+        }
+        const r = p.reg;
+        const linkMapa = r.linkMapa || (r.coordenadas ? `https://www.google.com/maps?q=${encodeURIComponent(r.coordenadas)}` : "");
+        const linkFoto = r.fotoUrl || r.linkFotoOriginal || "";
+        return `<div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-lg bg-[#1B4332] text-white text-[10px] font-black">${p.titulo}</span>
+              <span class="text-sm font-black text-slate-800">${escaparHtml(r.horaTexto || "--:--")}</span>
+              <span class="px-2 py-0.5 rounded-md ${r.enCampo ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'} text-[10px] font-black">${r.enCampo ? '🛵 CAMPO' : '🏢 AGENCIA'}</span>
+            </div>
+            <p class="text-[11px] font-semibold text-slate-600"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${escaparHtml(r.direccion || "Sin dirección GPS")}</p>
+            ${r.observaciones ? `<p class="text-[10px] text-slate-500 italic">"${escaparHtml(r.observaciones)}"</p>` : ""}
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${linkMapa ? `<a href="${escaparHtml(linkMapa)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-black"><i class="fa-solid fa-map-location-dot"></i> Ver Mapa GPS</a>` : ""}
+              ${linkFoto ? `<a href="${escaparHtml(linkFoto)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-black"><i class="fa-solid fa-image"></i> Abrir Foto Original</a>` : `<span class="text-[10px] font-bold text-slate-400">Sin fotografía adjunta</span>`}
+            </div>
+          </div>
+          ${linkFoto ? `<a href="${escaparHtml(linkFoto)}" target="_blank" rel="noopener" class="shrink-0"><img src="${escaparHtml(linkFoto)}" alt="Evidencia" class="w-20 h-20 object-cover rounded-xl border border-slate-200 shadow-sm hover:opacity-90" /></a>` : ""}
+        </div>`;
+      }).join("");
+
+      cuerpo.innerHTML = estadoBanner + `<div class="space-y-2">${cardsPasos}</div>`;
+      modal.classList.remove("hidden");
+    }
+
+    function cerrarModalDetalleDiaColaborador() {
+      const modal = document.getElementById("modalDetalleDiaColaborador");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    window.addEventListener("resize", () => {
+      try {
+        if (!sessionStorage.getItem("crediban_vista_manual_v14")) {
+          aplicarModoPantalla(window.innerWidth >= 900);
+        }
+      } catch (e) {}
+    });
+
+    let estadoVistaPreviaPdf = { blobUrl: "", filename: "", docRef: null, totalPaginas: 0 };
+
+    function abrirModalVistaPreviaPdf(doc, filename, totalPaginas) {
+      try {
+        if (estadoVistaPreviaPdf.blobUrl) {
+          URL.revokeObjectURL(estadoVistaPreviaPdf.blobUrl);
+        }
+      } catch (e) {}
+
+      const blob = doc.output("blob");
+      const blobUrl = URL.createObjectURL(blob);
+      estadoVistaPreviaPdf = { blobUrl, filename, docRef: doc, totalPaginas: totalPaginas || 1 };
+
+      const modal = document.getElementById("modalVistaPreviaPdf");
+      const iframe = document.getElementById("pdfPreviewIframe");
+      const titulo = document.getElementById("pdfPreviewTitulo");
+      const meta = document.getElementById("pdfPreviewMeta");
+
+      if (titulo) titulo.textContent = filename;
+      if (meta) meta.textContent = `${totalPaginas || 1} página(s) • Documento oficial firmado`;
+      if (iframe) iframe.src = blobUrl;
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function cerrarModalVistaPreviaPdf() {
+      const modal = document.getElementById("modalVistaPreviaPdf");
+      const iframe = document.getElementById("pdfPreviewIframe");
+      if (modal) modal.classList.add("hidden");
+      if (iframe) iframe.src = "about:blank";
+      try {
+        if (estadoVistaPreviaPdf.blobUrl) {
+          URL.revokeObjectURL(estadoVistaPreviaPdf.blobUrl);
+        }
+      } catch (e) {}
+      estadoVistaPreviaPdf = { blobUrl: "", filename: "", docRef: null, totalPaginas: 0 };
+    }
+
+    function descargarPdfDesdeVistaPrevia() {
+      if (estadoVistaPreviaPdf.docRef && estadoVistaPreviaPdf.filename) {
+        estadoVistaPreviaPdf.docRef.save(estadoVistaPreviaPdf.filename);
+        mostrarToast("✅ Reporte PDF descargado");
+      } else if (estadoVistaPreviaPdf.blobUrl && estadoVistaPreviaPdf.filename) {
+        const a = document.createElement("a");
+        a.href = estadoVistaPreviaPdf.blobUrl;
+        a.download = estadoVistaPreviaPdf.filename;
+        a.click();
+        mostrarToast("✅ Reporte PDF descargado");
+      }
+    }
+
+    function abrirPdfEnNuevaPestana() {
+      if (estadoVistaPreviaPdf.blobUrl) {
+        window.open(estadoVistaPreviaPdf.blobUrl, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function imprimirPdfDesdeVistaPrevia() {
+      const iframe = document.getElementById("pdfPreviewIframe");
+      try {
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+          return;
+        }
+      } catch (e) {}
+      abrirPdfEnNuevaPestana();
+    }
+
+    async function exportarReporteAsistenciaPDF(modoSalida = "PREVIEW") {
       if (!usuarioActivo || (!esUsuarioGerente(usuarioActivo) && !esUsuarioAdministrador(usuarioActivo))) return;
 
       const filtrados = obtenerRegistrosFiltrados();
@@ -6813,11 +7989,11 @@
       const modoDetallePdf = document.getElementById("selectPdfModoDetalle")?.value || "DETALLADO_POR_ASESOR";
       const incluirHorasExtras = document.getElementById("chkPdfIncluirExtras")?.checked !== false;
 
-      const btnPdf = document.getElementById("btnExportarPdfReporte");
+      const btnPdf = document.getElementById(modoSalida === "DESCARGAR" ? "btnExportarPdfReporte" : "btnVistaPreviaPdfReporte");
       const txtOrig = btnPdf ? btnPdf.innerHTML : "";
       if (btnPdf) {
         btnPdf.disabled = true;
-        btnPdf.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>Generando PDF...</span>`;
+        btnPdf.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>${modoSalida === "DESCARGAR" ? "Descargando..." : "Preparando vista previa..."}</span>`;
       }
 
       try {
@@ -6887,33 +8063,41 @@
 
         const promGlobalIngreso = calcularPromediosHoraIngreso(entradas);
 
+        const personalPdfBase = filtrarPersonalParaMatriz(obtenerPersonalPermitidoSupervision());
+        const infoLabPdf = calcularInfoPeriodoLaboralReporte(filtrados, personalPdfBase);
+
         doc.setFillColor(234, 247, 232);
         doc.setDrawColor(89, 180, 71);
-        doc.roundedRect(12, 34, 273, 25.5, 2, 2, "FD");
+        doc.roundedRect(12, 34, 273, 30.5, 2, 2, "FD");
 
         doc.setFont("helvetica", "bold");
         doc.setFontSize(9);
         doc.setTextColor(27, 67, 50);
-        doc.text("1. RESUMEN EJECUTIVO GLOBAL DEL PERIODO SELECCIONADO", 16, 40);
+        doc.text("1. RESUMEN EJECUTIVO GLOBAL DEL PERIODO SELECCIONADO", 16, 39.5);
 
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(8);
+        doc.setFontSize(7.8);
         doc.setTextColor(15, 23, 42);
         doc.text(
-          `- Total Marcajes Analizados: ${totalMarcajes} (${entradas.length} registros de Entrada: ${puntuales} puntuales y ${conTardanza} con tardanza - Puntualidad del ${pctPuntualidad}%).`,
+          `- Rango Evaluado: ${infoLabPdf.desde} al ${infoLabPdf.hasta} (${infoLabPdf.rangoRealTexto})   |   Dias Laborables: ${infoLabPdf.diasLaborablesTranscurridos} de ${infoLabPdf.diasLaborablesTotal} (Feriados no laborables: ${infoLabPdf.feriadosEnPeriodo}).`,
           16,
-          45.5
+          44.8
+        );
+        doc.text(
+          `- Asistencia: ${infoLabPdf.pctAsistencia}% | Faltas del periodo: ${infoLabPdf.faltasTotales} | Jornadas incompletas: ${infoLabPdf.incompletasTotales} | Puntualidad: ${pctPuntualidad}% (${puntuales}/${entradas.length} a tiempo).`,
+          16,
+          50.0
         );
 
         const lineaMetricasTxt = incluirHorasExtras
-          ? `- Tardanza de Entrada Acumulada: ${totalTardanzaMin} min (${(totalTardanzaMin / 60).toFixed(2)} hrs)   |   Exceso de Refrigerio: ${totalExcesoRefriMin} min   |   Horas Extras (Caja/Admin): ${totalExtrasMin} min (${(totalExtrasMin / 60).toFixed(2)} hrs).`
-          : `- Tardanza de Entrada Acumulada: ${totalTardanzaMin} min (${(totalTardanzaMin / 60).toFixed(2)} hrs)   |   Exceso de Refrigerio: ${totalExcesoRefriMin} min.`;
+          ? `- Tardanza Acumulada: ${totalTardanzaMin} min (${(totalTardanzaMin / 60).toFixed(2)} hrs)   |   Exceso de Refrigerio: ${totalExcesoRefriMin} min   |   Horas Extras (Caja/Admin): ${totalExtrasMin} min (${(totalExtrasMin / 60).toFixed(2)} hrs).`
+          : `- Tardanza Acumulada: ${totalTardanzaMin} min (${(totalTardanzaMin / 60).toFixed(2)} hrs)   |   Exceso de Refrigerio: ${totalExcesoRefriMin} min   |   Marcajes analizados: ${totalMarcajes}.`;
 
-        doc.text(lineaMetricasTxt, 16, 51);
+        doc.text(lineaMetricasTxt, 16, 55.2);
         doc.text(
           `- Promedio de Hora de Ingreso: Lunes a Viernes: ${promGlobalIngreso.promLV} (${promGlobalIngreso.countLV} ing.)   |   Sabados: ${promGlobalIngreso.promSab} (${promGlobalIngreso.countSab} ing.).`,
           16,
-          56.5
+          60.4
         );
 
         const mapaPorPersona = {};
@@ -6943,29 +8127,55 @@
           item.registros.push(r);
         });
 
+        personalPdfBase.forEach(u => {
+          const nombreCanon = obtenerNombreCanonicoColaborador(u.nombre);
+          const key = `${nombreCanon}_${u.sede}`;
+          if (!mapaPorPersona[key]) {
+            mapaPorPersona[key] = {
+              nombre: nombreCanon,
+              dni: obtenerDniColaborador(nombreCanon, u.dni),
+              rol: u.rol,
+              sede: u.sede,
+              diasConEntrada: new Set(),
+              totalMarcas: 0,
+              minTardanza: 0,
+              minExcesoRefri: 0,
+              minExtras: 0,
+              registros: []
+            };
+          }
+        });
+
         const listaPersonas = Object.values(mapaPorPersona).sort((a, b) => a.nombre.localeCompare(b.nombre));
 
         const cabecerasResumen = incluirHorasExtras
-          ? ["COLABORADOR", "DNI / DOC.", "CARGO / RANGO", "SEDE", "DIAS ASIST.", "PROM. ENT. L-V", "PROM. ENT. SAB", "MARCAJES", "TARDANZA ENTRADA", "EXCESO REFRI.", "H. EXTRAS (CAJA/ADMIN)", "CONDICION"]
-          : ["COLABORADOR", "DNI / DOC.", "CARGO / RANGO", "SEDE", "DIAS ASIST.", "PROM. ENT. L-V", "PROM. ENT. SAB", "MARCAJES", "TARDANZA ENTRADA", "EXCESO REFRI.", "CONDICION"];
+          ? ["COLABORADOR", "DNI", "CARGO", "SEDE", "ASIST/LAB", "FALTAS", "% ASIST", "PROM L-V", "PROM SAB", "TARDANZA", "EXC. REFRI", "H. EXTRAS", "CONDICION"]
+          : ["COLABORADOR", "DNI", "CARGO", "SEDE", "ASIST/LAB", "FALTAS", "% ASIST", "PROM L-V", "PROM SAB", "TARDANZA", "EXC. REFRI", "CONDICION"];
 
         const filasResumenPersona = listaPersonas.map(p => {
-          const condicionTexto = colaboradorDebeMarcar(p.nombre) ? "SUPERVISADO" : obtenerMotivoPermisoEspecial(p.nombre);
+          const esSup = colaboradorDebeMarcar(p.nombre);
+          const condicionTexto = esSup ? "SUPERVISADO" : obtenerMotivoPermisoEspecial(p.nombre);
           const promP = calcularPromediosHoraIngreso(p.registros);
           p.promIngreso = promP;
+          const diasLabPersona = infoLabPdf.fechasLabTranscurridas.filter(f => esFechaLaborableParaSede(f, p.sede)).length;
+          const asistPersona = p.diasConEntrada.size;
+          const faltasPersona = esSup ? Math.max(0, diasLabPersona - asistPersona) : 0;
+          const pctAsistP = diasLabPersona > 0 ? Math.min(100, Math.round((asistPersona / diasLabPersona) * 100)) : 100;
+
           if (incluirHorasExtras) {
             return [
               p.nombre,
               p.dni,
               p.rol,
               p.sede,
-              p.diasConEntrada.size,
+              `${asistPersona}/${diasLabPersona}`,
+              faltasPersona,
+              `${pctAsistP}%`,
               promP.promLV,
               promP.promSab,
-              p.totalMarcas,
-              `${p.minTardanza} min (${(p.minTardanza / 60).toFixed(2)} h)`,
-              `${p.minExcesoRefri} min`,
-              aplicaHorasExtrasPorRol(p.rol) ? `${p.minExtras} min (${(p.minExtras / 60).toFixed(2)} h)` : "No aplica",
+              `${p.minTardanza}m (${(p.minTardanza / 60).toFixed(1)}h)`,
+              `${p.minExcesoRefri}m`,
+              aplicaHorasExtrasPorRol(p.rol) ? `${p.minExtras}m` : "N/A",
               condicionTexto
             ];
           }
@@ -6974,18 +8184,19 @@
             p.dni,
             p.rol,
             p.sede,
-            p.diasConEntrada.size,
+            `${asistPersona}/${diasLabPersona}`,
+            faltasPersona,
+            `${pctAsistP}%`,
             promP.promLV,
             promP.promSab,
-            p.totalMarcas,
-            `${p.minTardanza} min (${(p.minTardanza / 60).toFixed(2)} h)`,
-            `${p.minExcesoRefri} min`,
+            `${p.minTardanza}m (${(p.minTardanza / 60).toFixed(1)}h)`,
+            `${p.minExcesoRefri}m`,
             condicionTexto
           ];
         });
 
         doc.autoTable({
-          startY: 62.5,
+          startY: 67.5,
           head: [cabecerasResumen],
           body: filasResumenPersona,
           theme: "grid",
@@ -7187,8 +8398,14 @@
 
         const limpSede = alcanceSedeTxt.replace(/[^A-Z0-9]/gi, "_");
         const sufijoModo = modoDetallePdf === "RESUMEN" ? "RESUMEN" : "DETALLADO_POR_ASESOR";
-        doc.save(`Reporte_Asistencia_CREDIBAN_${limpSede}_${sufijoModo}_${obtenerFechaLocalIso()}.pdf`);
-        mostrarToast("✅ Reporte PDF descargado al instante");
+        const nombreArchivoPdf = `Reporte_Asistencia_CREDIBAN_${limpSede}_${sufijoModo}_${obtenerFechaLocalIso()}.pdf`;
+        if (modoSalida === "DESCARGAR") {
+          doc.save(nombreArchivoPdf);
+          mostrarToast("✅ Reporte PDF descargado al instante");
+        } else {
+          abrirModalVistaPreviaPdf(doc, nombreArchivoPdf, totalPaginasPdf);
+          mostrarToast("👁️ Vista previa lista — revisa y decide si deseas descargarlo");
+        }
       } catch (errPdf) {
         console.error("Error generando PDF:", errPdf);
         mostrarToast("Detalle al crear el PDF: " + errPdf.message);
@@ -7796,5 +9013,53 @@
     }
 
   </script>
+  <!-- MODAL EJECUTIVO: DETALLE DEL DÍA POR COLABORADOR (4 PASOS + MAPA + FOTOS) -->
+  <div id="modalDetalleDiaColaborador" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3" onclick="if(event.target===this) cerrarModalDetalleDiaColaborador()">
+    <div class="w-full max-w-2xl max-h-[90vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <div class="bg-gradient-to-r from-[#0F291E] to-[#1B4332] px-4 py-3.5 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p id="modalDetalleDiaSubtitulo" class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Detalle de Asistencia</p>
+          <h3 id="modalDetalleDiaTitulo" class="text-sm font-black truncate">COLABORADOR • YYYY-MM-DD</h3>
+        </div>
+        <button type="button" onclick="cerrarModalDetalleDiaColaborador()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modalDetalleDiaCuerpo" class="p-4 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EJECUTIVO: VISTA PREVIA DE REPORTE PDF ANTES DE DESCARGAR -->
+  <div id="modalVistaPreviaPdf" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) cerrarModalVistaPreviaPdf()">
+    <div class="w-full max-w-6xl h-[92vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <div class="bg-gradient-to-r from-[#0F291E] to-[#1B4332] px-4 py-3 text-white flex items-center justify-between gap-2 flex-wrap">
+        <div class="min-w-0">
+          <p id="pdfPreviewMeta" class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Vista Previa del Documento Oficial</p>
+          <h3 id="pdfPreviewTitulo" class="text-xs sm:text-sm font-black truncate">Reporte_Asistencia_CREDIBAN.pdf</h3>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="descargarPdfDesdeVistaPrevia()" class="px-3 py-1.5 rounded-xl bg-[#59B447] hover:bg-[#499a39] text-white text-xs font-extrabold shadow cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> <span>Descargar PDF</span>
+          </button>
+          <button type="button" onclick="imprimirPdfDesdeVistaPrevia()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-print"></i> <span class="hidden sm:inline">Imprimir</span>
+          </button>
+          <button type="button" onclick="abrirPdfEnNuevaPestana()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> <span class="hidden sm:inline">Pestaña nueva</span>
+          </button>
+          <button type="button" onclick="cerrarModalVistaPreviaPdf()" class="w-8 h-8 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer" title="Cerrar vista previa">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-800 relative">
+        <iframe id="pdfPreviewIframe" title="Vista Previa PDF CREDIBAN" class="w-full h-full border-0 bg-white"></iframe>
+      </div>
+      <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] text-slate-500 flex-wrap">
+        <span>💡 Revisa el contenido y los totales antes de descargar. Si estás en celular y no carga el visor integrado, toca <strong>Pestaña nueva</strong> o <strong>Descargar PDF</strong>.</span>
+        <button type="button" onclick="cerrarModalVistaPreviaPdf()" class="font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer">Cerrar</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
