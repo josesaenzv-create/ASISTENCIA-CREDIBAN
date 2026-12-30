@@ -636,12 +636,17 @@
               <p id="textoBannerSalidaPrev" class="text-[11px] font-semibold text-amber-900 mt-1 leading-snug"></p>
             </div>
           </div>
-          <button type="button" onclick="silenciarAvisoSalidaHoy()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-black/5 shrink-0 cursor-pointer" title="Silenciar aviso sonoro hoy">
-            <i id="icoSonidoSalidaPrev" class="fa-solid fa-volume-high text-xs"></i>
-          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="probarSonidoAlertaActual()" class="p-1.5 rounded-lg text-slate-500 hover:text-[#1B4332] hover:bg-black/5 cursor-pointer" title="Probar sonido de alerta">
+              <i class="fa-solid fa-bell text-xs"></i>
+            </button>
+            <button type="button" onclick="silenciarAvisoSalidaHoy()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-black/5 cursor-pointer" title="Silenciar avisos sonoros hoy">
+              <i id="icoSonidoSalidaPrev" class="fa-solid fa-volume-high text-xs"></i>
+            </button>
+          </div>
         </div>
         <div class="mt-2.5 flex flex-wrap items-center justify-end gap-2">
-          <button type="button" onclick="irASalidaFinalDesdeBanner()" class="px-3 py-1.5 rounded-xl bg-[#1B4332] hover:bg-[#0F291E] text-white text-[11px] font-black uppercase tracking-wide shadow-sm cursor-pointer">
+          <button type="button" id="btnAccionBannerPreventivo" onclick="ejecutarAccionBannerPreventivo()" class="px-3 py-1.5 rounded-xl bg-[#1B4332] hover:bg-[#0F291E] text-white text-[11px] font-black uppercase tracking-wide shadow-sm cursor-pointer">
             <i class="fa-solid fa-person-walking-arrow-right mr-1 text-[#59B447]"></i> Ir a Salida Final
           </button>
         </div>
@@ -9698,49 +9703,183 @@
       };
     }
 
-    function reproducirAvisoSonoroSalidaPreventiva(hoyIso) {
-      if (sonidoSalidaPreventivaSilenciadoHoy) return;
-      const key = "crediban_aviso_salida_sonido_" + hoyIso;
-      try {
-        if (localStorage.getItem(key) === "1") return;
-        localStorage.setItem(key, "1");
-      } catch (e) {}
+    let tipoAlertaPreventivaActiva = "SALIDA";
+    let audioCtxCompartidoCrediban = null;
+
+    function asegurarAudioDesbloqueadoCrediban() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        [523.25, 659.25].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.22);
-          gain.gain.setValueAtTime(0.001, now + idx * 0.22);
-          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.22 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.22 + 0.20);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.22);
-          osc.stop(now + idx * 0.22 + 0.21);
-        });
+        if (!AudioCtx) return null;
+        if (!audioCtxCompartidoCrediban) audioCtxCompartidoCrediban = new AudioCtx();
+        if (audioCtxCompartidoCrediban.state === "suspended" && typeof audioCtxCompartidoCrediban.resume === "function") {
+          audioCtxCompartidoCrediban.resume().catch(() => {});
+        }
+        return audioCtxCompartidoCrediban;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    if (typeof document !== "undefined") {
+      document.addEventListener("pointerdown", () => { asegurarAudioDesbloqueadoCrediban(); }, { once: true, passive: true });
+    }
+
+    function obtenerInfoEntradaOficialUsuario(fechaObj, sede) {
+      const d = fechaObj instanceof Date ? fechaObj : new Date();
+      const sedeNorm = normalizarTextoSede(sede || SEDES_HABILITADAS[0] || "HUACHO");
+      const cfg = PARAMETROS_SEDES[sedeNorm] || { entradaLV: "08:30", entradaSab: "09:00", refrigerioMin: 90, diasLaborables: ["LUN","MAR","MIE","JUE","VIE","SAB"] };
+      const mapDias = ["DOM","LUN","MAR","MIE","JUE","VIE","SAB"];
+      const diaCod = mapDias[d.getDay()];
+      const hoyIso = obtenerFechaLocalIso(d);
+      const diasHabiles = Array.isArray(cfg.diasLaborables) ? cfg.diasLaborables : ["LUN","MAR","MIE","JUE","VIE","SAB"];
+      const esLaborable = diasHabiles.includes(diaCod) && !FERIADOS_NO_LABORABLES.includes(hoyIso);
+      const horaStr = (diaCod === "SAB") ? (cfg.entradaSab || "09:00") : (cfg.entradaLV || "08:30");
+      const partes = String(horaStr).split(":").map(Number);
+      const hh = Number.isFinite(partes[0]) ? partes[0] : 8;
+      const mm = Number.isFinite(partes[1]) ? partes[1] : 30;
+      const fechaLimite = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm, 0, 0);
+      return {
+        esLaborable,
+        hora24: `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`,
+        etiqueta12h: formatearHora24A12Es(horaStr),
+        refrigerioMin: Number(cfg.refrigerioMin) || 90,
+        fechaLimiteMs: fechaLimite.getTime()
+      };
+    }
+
+    function obtenerLimiteRefrigerioActivoMs(d, sede, mapaHoy) {
+      const cfg = PARAMETROS_SEDES[normalizarTextoSede(sede || "HUACHO")] || { refrigerioMin: 90 };
+      const refriMin = Number(cfg.refrigerioMin) || 90;
+      try {
+        const limLocal = Number(localStorage.getItem("crediban_refri_limite_v12") || 0);
+        if (limLocal > 0) {
+          const fLim = new Date(limLocal);
+          if (obtenerFechaLocalIso(fLim) === obtenerFechaLocalIso(d)) {
+            return { limiteMs: limLocal, refriMin };
+          }
+        }
       } catch (e) {}
+      const regSalRef = mapaHoy && mapaHoy["SALIDA REFRIGERIO"];
+      if (regSalRef && regSalRef.horaTexto) {
+        const m = String(regSalRef.horaTexto).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?)?/i);
+        if (m) {
+          let hh = Number(m[1]);
+          const mm = Number(m[2]);
+          const ss = Number(m[3] || 0);
+          const ampm = (m[4] || "").toLowerCase();
+          if (ampm.includes("p") && hh < 12) hh += 12;
+          if (ampm.includes("a") && hh === 12) hh = 0;
+          const ini = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm, ss, 0);
+          return { limiteMs: ini.getTime() + refriMin * 60000, refriMin };
+        }
+      }
+      return { limiteMs: 0, refriMin };
+    }
+
+    function reproducirTonoAlertaAsistencia(tipoAlerta, hoyIso, forzar = false, tituloNotif = "", cuerpoNotif = "") {
+      if (!forzar && sonidoSalidaPreventivaSilenciadoHoy) return false;
+      const tipo = String(tipoAlerta || "SALIDA").toUpperCase();
+      const key = `crediban_aviso_sonido_${tipo}_${hoyIso}`;
+      if (!forzar) {
+        try {
+          if (localStorage.getItem(key) === "1") return false;
+          localStorage.setItem(key, "1");
+        } catch (e) {}
+      }
+
+      // 3 melodías distintivas (Web Audio API):
+      // ENTRADA: campana ascendente suave | REFRIGERIO: doble pulso rítmico | SALIDA: señal firme de cierre
+      const patrones = {
+        ENTRADA: [
+          { f: 523.25, t: 0.00, dur: 0.18, wave: "sine", vol: 0.16 },
+          { f: 659.25, t: 0.19, dur: 0.18, wave: "sine", vol: 0.16 },
+          { f: 783.99, t: 0.38, dur: 0.28, wave: "sine", vol: 0.18 }
+        ],
+        REFRIGERIO: [
+          { f: 880.00, t: 0.00, dur: 0.13, wave: "triangle", vol: 0.17 },
+          { f: 880.00, t: 0.17, dur: 0.13, wave: "triangle", vol: 0.17 },
+          { f: 1046.50, t: 0.42, dur: 0.26, wave: "triangle", vol: 0.19 }
+        ],
+        SALIDA: [
+          { f: 659.25, t: 0.00, dur: 0.16, wave: "sine", vol: 0.17 },
+          { f: 783.99, t: 0.18, dur: 0.16, wave: "sine", vol: 0.17 },
+          { f: 659.25, t: 0.36, dur: 0.16, wave: "sine", vol: 0.17 },
+          { f: 523.25, t: 0.54, dur: 0.30, wave: "sine", vol: 0.19 }
+        ]
+      };
+      const notas = patrones[tipo] || patrones.SALIDA;
+
+      try {
+        const ctx = asegurarAudioDesbloqueadoCrediban();
+        if (ctx) {
+          const now = ctx.currentTime;
+          notas.forEach(n => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = n.wave;
+            osc.frequency.setValueAtTime(n.f, now + n.t);
+            gain.gain.setValueAtTime(0.001, now + n.t);
+            gain.gain.exponentialRampToValueAtTime(n.vol, now + n.t + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + n.t);
+            osc.stop(now + n.t + n.dur + 0.02);
+          });
+        }
+      } catch (e) {}
+
+      // Notificación nativa del navegador si el usuario ya concedió permiso
+      try {
+        if (!forzar && tituloNotif && typeof Notification !== "undefined" && Notification.permission === "granted") {
+          new Notification(tituloNotif, { body: cuerpoNotif || "", tag: `crediban-${tipo}-${hoyIso}` });
+        }
+      } catch (e) {}
+
+      return true;
+    }
+
+    function reproducirAvisoSonoroSalidaPreventiva(hoyIso) {
+      return reproducirTonoAlertaAsistencia("SALIDA", hoyIso, false);
+    }
+
+    function probarSonidoAlertaActual() {
+      asegurarAudioDesbloqueadoCrediban();
+      reproducirTonoAlertaAsistencia(tipoAlertaPreventivaActiva || "SALIDA", obtenerFechaLocalIso(), true);
+      const nombres = { ENTRADA: "Entrada", REFRIGERIO: "Refrigerio", SALIDA: "Salida Final" };
+      mostrarToast(`🔔 Probando sonido de alerta: ${nombres[tipoAlertaPreventivaActiva] || "Salida Final"}`);
     }
 
     function silenciarAvisoSalidaHoy() {
-      sonidoSalidaPreventivaSilenciadoHoy = true;
+      sonidoSalidaPreventivaSilenciadoHoy = !sonidoSalidaPreventivaSilenciadoHoy;
       const ico = document.getElementById("icoSonidoSalidaPrev");
-      if (ico) ico.className = "fa-solid fa-volume-xmark text-xs text-rose-500";
-      mostrarToast("🔇 Aviso sonoro de salida silenciado por hoy");
+      if (ico) {
+        ico.className = sonidoSalidaPreventivaSilenciadoHoy
+          ? "fa-solid fa-volume-xmark text-xs text-rose-500"
+          : "fa-solid fa-volume-high text-xs";
+      }
+      mostrarToast(sonidoSalidaPreventivaSilenciadoHoy ? "🔇 Avisos sonoros silenciados por hoy" : "🔊 Avisos sonoros reactivados");
     }
 
-    function irASalidaFinalDesdeBanner() {
+    function ejecutarAccionBannerPreventivo() {
+      const mapaTipo = {
+        ENTRADA: { tipo: "ENTRADA", btnId: "btnTipo_ENTRADA" },
+        REFRIGERIO: { tipo: "RETORNO REFRIGERIO", btnId: "btnTipo_RETORNO_REFRIGERIO" },
+        SALIDA: { tipo: "SALIDA FINAL", btnId: "btnTipo_SALIDA_FINAL" }
+      };
+      const dest = mapaTipo[tipoAlertaPreventivaActiva] || mapaTipo.SALIDA;
       if (typeof seleccionarTipoMarcaje === "function") {
-        seleccionarTipoMarcaje("SALIDA FINAL");
+        seleccionarTipoMarcaje(dest.tipo);
       }
-      const btn = document.getElementById("btnTipo_SALIDA_FINAL");
+      const btn = document.getElementById(dest.btnId);
       if (btn && typeof btn.scrollIntoView === "function") {
         btn.scrollIntoView({ behavior: "smooth", block: "center" });
       }
+    }
+
+    function irASalidaFinalDesdeBanner() {
+      tipoAlertaPreventivaActiva = "SALIDA";
+      ejecutarAccionBannerPreventivo();
     }
 
     function actualizarBannerRecordatorioSalida(ahora) {
@@ -9751,32 +9890,137 @@
         return;
       }
       const d = ahora instanceof Date ? ahora : new Date();
-      const sede = usuarioActivo.sedeOperativa || SEDES_HABILITADAS[0] || "HUACHO";
-      const info = obtenerInfoSalidaOficialUsuario(d, sede, usuarioActivo.rol);
-      if (!info.esLaborable) {
-        banner.classList.add("hidden");
-        return;
-      }
-      const mapaHoy = typeof obtenerMapaMarcasHoyUsuario === "function" ? obtenerMapaMarcasHoyUsuario() : {};
-      if (!mapaHoy["ENTRADA"] || mapaHoy["SALIDA FINAL"]) {
+      const hoyIso = obtenerFechaLocalIso(d);
+      const sede = usuarioActivo?.sedeOperativa || SEDES_HABILITADAS[0] || "HUACHO";
+      const infoEntrada = obtenerInfoEntradaOficialUsuario(d, sede);
+      const infoSalida = obtenerInfoSalidaOficialUsuario(d, sede, usuarioActivo.rol);
+      if (!infoSalida.esLaborable) {
         banner.classList.add("hidden");
         return;
       }
 
-      const segRestantes = Math.floor((info.fechaLimiteMs - d.getTime()) / 1000);
+      const mapaHoy = typeof obtenerMapaMarcasHoyUsuario === "function" ? obtenerMapaMarcasHoyUsuario() : {};
       const icono = document.getElementById("iconoBannerSalidaPrev");
       const titulo = document.getElementById("tituloBannerSalidaPrev");
       const contador = document.getElementById("contadorBannerSalidaPrev");
       const texto = document.getElementById("textoBannerSalidaPrev");
+      const btnAccion = document.getElementById("btnAccionBannerPreventivo");
 
+      const limpiarEstilosBanner = () => {
+        banner.classList.remove(
+          "hidden",
+          "bg-amber-50", "border-amber-400",
+          "bg-rose-50", "border-rose-400",
+          "bg-sky-50", "border-sky-400",
+          "bg-orange-50", "border-orange-400"
+        );
+      };
+
+      // 1. AVISO PREVENTIVO DE ENTRADA (10 min antes de la hora oficial, si aún no marcó ENTRADA)
+      if (!mapaHoy["ENTRADA"]) {
+        const segEntrada = Math.floor((infoEntrada.fechaLimiteMs - d.getTime()) / 1000);
+        if (segEntrada > 0 && segEntrada <= 600) {
+          const mm = Math.floor(segEntrada / 60);
+          const ss = segEntrada % 60;
+          tipoAlertaPreventivaActiva = "ENTRADA";
+          limpiarEstilosBanner();
+          banner.classList.add("bg-sky-50", "border-sky-400");
+          if (icono) icono.className = "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-sky-100 text-sky-700";
+          if (titulo) {
+            titulo.textContent = `🌅 Tu jornada inicia a las ${infoEntrada.etiqueta12h}`;
+            titulo.className = "text-xs font-black uppercase tracking-tight text-sky-950";
+          }
+          if (contador) {
+            contador.textContent = `Faltan ${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+            contador.className = "px-2 py-0.5 rounded-full text-[11px] font-black bg-sky-600 text-white";
+          }
+          if (texto) {
+            texto.textContent = `Prepárate para registrar tu ENTRADA puntualmente a las ${infoEntrada.etiqueta12h} (Sede ${sede}).`;
+            texto.className = "text-[11px] font-semibold text-sky-900 mt-1 leading-snug";
+          }
+          if (btnAccion) {
+            btnAccion.innerHTML = `<i class="fa-solid fa-right-to-bracket mr-1 text-[#59B447]"></i> Ir a Entrada`;
+          }
+          reproducirTonoAlertaAsistencia("ENTRADA", hoyIso, false, "CREDIBAN • Entrada en 10 min", `Tu horario de entrada es a las ${infoEntrada.etiqueta12h}.`);
+          return;
+        }
+        banner.classList.add("hidden");
+        return;
+      }
+
+      // 2. AVISO PREVENTIVO DE REFRIGERIO (10 min antes del límite de 90 min / minuto 80, si salió a refrigerio y aún no retorna)
+      if (mapaHoy["SALIDA REFRIGERIO"] && !mapaHoy["RETORNO REFRIGERIO"] && !mapaHoy["SALIDA FINAL"]) {
+        const refri = obtenerLimiteRefrigerioActivoMs(d, sede, mapaHoy);
+        if (refri.limiteMs > 0) {
+          const segRefri = Math.floor((refri.limiteMs - d.getTime()) / 1000);
+          const horaLim12 = new Date(refri.limiteMs).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+          if (segRefri > 0 && segRefri <= 600) {
+            const mm = Math.floor(segRefri / 60);
+            const ss = segRefri % 60;
+            tipoAlertaPreventivaActiva = "REFRIGERIO";
+            limpiarEstilosBanner();
+            banner.classList.add("bg-orange-50", "border-orange-400");
+            if (icono) icono.className = "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-orange-100 text-orange-700";
+            if (titulo) {
+              titulo.textContent = `🍽️ Tu refrigerio (${refri.refriMin} min) termina a las ${horaLim12}`;
+              titulo.className = "text-xs font-black uppercase tracking-tight text-orange-950";
+            }
+            if (contador) {
+              contador.textContent = `Faltan ${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+              contador.className = "px-2 py-0.5 rounded-full text-[11px] font-black bg-orange-500 text-white";
+            }
+            if (texto) {
+              texto.textContent = `Registra tu RETORNO REFRIGERIO antes de las ${horaLim12} para evitar exceso de refrigerio.`;
+              texto.className = "text-[11px] font-semibold text-orange-900 mt-1 leading-snug";
+            }
+            if (btnAccion) {
+              btnAccion.innerHTML = `<i class="fa-solid fa-utensils mr-1 text-[#59B447]"></i> Ir a Retorno Refrigerio`;
+            }
+            reproducirTonoAlertaAsistencia("REFRIGERIO", hoyIso, false, "CREDIBAN • Retorno de Refrigerio en 10 min", `Tu límite de ${refri.refriMin} min vence a las ${horaLim12}.`);
+            return;
+          } else if (segRefri <= 0) {
+            const minExc = Math.max(1, Math.floor(Math.abs(segRefri) / 60));
+            tipoAlertaPreventivaActiva = "REFRIGERIO";
+            limpiarEstilosBanner();
+            banner.classList.add("bg-rose-50", "border-rose-400");
+            if (icono) icono.className = "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-rose-100 text-rose-700";
+            if (titulo) {
+              titulo.textContent = `🚨 Límite de refrigerio cumplido (${refri.refriMin} min)`;
+              titulo.className = "text-xs font-black uppercase tracking-tight text-rose-950";
+            }
+            if (contador) {
+              contador.textContent = `+${minExc} min`;
+              contador.className = "px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-600 text-white";
+            }
+            if (texto) {
+              texto.textContent = `Tu límite de refrigerio (${horaLim12}) ya venció. Registra tu RETORNO REFRIGERIO ahora.`;
+              texto.className = "text-[11px] font-semibold text-rose-900 mt-1 leading-snug";
+            }
+            if (btnAccion) {
+              btnAccion.innerHTML = `<i class="fa-solid fa-utensils mr-1 text-[#59B447]"></i> Ir a Retorno Refrigerio`;
+            }
+            reproducirTonoAlertaAsistencia("REFRIGERIO", hoyIso, false, "CREDIBAN • Refrigerio excedido", `Registra tu retorno de refrigerio ahora.`);
+            return;
+          }
+        }
+      }
+
+      // 3. AVISO PREVENTIVO DE SALIDA FINAL (10 min antes y post-horario, Esquema A)
+      if (mapaHoy["SALIDA FINAL"]) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const segRestantes = Math.floor((infoSalida.fechaLimiteMs - d.getTime()) / 1000);
       if (segRestantes > 0 && segRestantes <= 600) {
         const mm = Math.floor(segRestantes / 60);
         const ss = segRestantes % 60;
-        banner.classList.remove("hidden", "bg-rose-50", "border-rose-400");
+        tipoAlertaPreventivaActiva = "SALIDA";
+        limpiarEstilosBanner();
         banner.classList.add("bg-amber-50", "border-amber-400");
         if (icono) icono.className = "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-amber-100 text-amber-700";
         if (titulo) {
-          titulo.textContent = `⏰ Tu jornada ordinaria concluye a las ${info.etiqueta12h}`;
+          titulo.textContent = `⏰ Tu jornada ordinaria concluye a las ${infoSalida.etiqueta12h}`;
           titulo.className = "text-xs font-black uppercase tracking-tight text-amber-950";
         }
         if (contador) {
@@ -9784,17 +10028,21 @@
           contador.className = "px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500 text-white";
         }
         if (texto) {
-          texto.textContent = `Cierra tus gestiones y registra tu SALIDA FINAL puntualmente a las ${info.etiqueta12h} (Art. 7 D.S. N° 004-2006-TR).`;
+          texto.textContent = `Cierra tus gestiones y registra tu SALIDA FINAL puntualmente a las ${infoSalida.etiqueta12h} (Art. 7 D.S. N° 004-2006-TR).`;
           texto.className = "text-[11px] font-semibold text-amber-900 mt-1 leading-snug";
         }
-        reproducirAvisoSonoroSalidaPreventiva(obtenerFechaLocalIso(d));
+        if (btnAccion) {
+          btnAccion.innerHTML = `<i class="fa-solid fa-person-walking-arrow-right mr-1 text-[#59B447]"></i> Ir a Salida Final`;
+        }
+        reproducirTonoAlertaAsistencia("SALIDA", hoyIso, false, "CREDIBAN • Salida en 10 min", `Tu jornada concluye a las ${infoSalida.etiqueta12h}.`);
       } else if (segRestantes <= 0) {
         const minExcedidos = Math.max(1, Math.floor(Math.abs(segRestantes) / 60));
-        banner.classList.remove("hidden", "bg-amber-50", "border-amber-400");
+        tipoAlertaPreventivaActiva = "SALIDA";
+        limpiarEstilosBanner();
         banner.classList.add("bg-rose-50", "border-rose-400");
         if (icono) icono.className = "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-rose-100 text-rose-700";
         if (titulo) {
-          titulo.textContent = `🚨 Horario de salida cumplido (${info.etiqueta12h})`;
+          titulo.textContent = `🚨 Horario de salida cumplido (${infoSalida.etiqueta12h})`;
           titulo.className = "text-xs font-black uppercase tracking-tight text-rose-950";
         }
         if (contador) {
@@ -9802,8 +10050,11 @@
           contador.className = "px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-600 text-white";
         }
         if (texto) {
-          texto.textContent = `Tu jornada ordinaria culminó a las ${info.etiqueta12h}. Registra tu SALIDA FINAL ahora (se guardará tu hora real y se solicitará declarar el motivo).`;
+          texto.textContent = `Tu jornada ordinaria culminó a las ${infoSalida.etiqueta12h}. Registra tu SALIDA FINAL ahora (se guardará tu hora real y se solicitará declarar el motivo).`;
           texto.className = "text-[11px] font-semibold text-rose-900 mt-1 leading-snug";
+        }
+        if (btnAccion) {
+          btnAccion.innerHTML = `<i class="fa-solid fa-person-walking-arrow-right mr-1 text-[#59B447]"></i> Ir a Salida Final`;
         }
       } else {
         banner.classList.add("hidden");
