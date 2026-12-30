@@ -2258,8 +2258,11 @@
             usuarioActivo = sanitizarUsuarioSinClave(JSON.parse(sesionGuardada));
             if (usuarioActivo) {
               usuarioActivo.sedeOperativa = normalizarTextoSede(usuarioActivo.sedeOperativa || usuarioActivo.sede || "HUACHO");
+              mostrarAppPrincipal();
+            } else {
+              try { localStorage.removeItem("crediban_sesion_activa_v12"); } catch (err) {}
+              mostrarPantallaLogin();
             }
-            mostrarAppPrincipal();
           } catch (e) {
             try { localStorage.removeItem("crediban_sesion_activa_v12"); } catch (err) {}
             mostrarPantallaLogin();
@@ -2754,7 +2757,7 @@
             if (data.configGerencia) aplicarConfigGerenciaRecibida(data.configGerencia);
             if (Array.isArray(data.catalogoPublico)) aplicarCatalogoPublicoRecibido(data.catalogoPublico);
 
-            if (data.usuario) {
+            if (data.usuario && obtenerTokenSesion()) {
               const limpio = sanitizarUsuarioSinClave(data.usuario);
               const sedeOpActual = usuarioActivo?.sedeOperativa;
               const sedeInicial = (limpio.sede === "TODAS" || !limpio.sede || !SEDES_HABILITADAS.includes(limpio.sede))
@@ -3539,20 +3542,22 @@
       if (!gpsState.calleMasCercana || gpsState.precision > 100) {
         await resolverCalleMasCercanaRapido(gpsState.lat, gpsState.lng, true);
       }
+      if (!usuarioActivo) return;
 
+      const sedeOpDirecto = usuarioActivo?.sedeOperativa || usuarioActivo?.sede || SEDES_HABILITADAS[0] || "HUACHO";
       const ahora = new Date();
       const fechaIso = obtenerFechaLocalIso(ahora);
       const horaStr = ahora.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       const enCampo = document.getElementById("chkEnCampo").checked;
       const observacion = document.getElementById("inputMotivoAsistencia").value.trim() || (enCampo ? "Labor en Campo (GPS Directo)" : "Registro Rápido GPS (Sin Foto)");
       const refManual = (document.getElementById("inputReferenciaManual")?.value || "").trim();
-      const direccionBase = gpsState.direccionCompleta || `${gpsState.calleMasCercana || "Vía Verificada"}, ${gpsState.distrito || usuarioActivo.sedeOperativa}`;
+      const direccionBase = gpsState.direccionCompleta || `${gpsState.calleMasCercana || "Vía Verificada"}, ${gpsState.distrito || sedeOpDirecto}`;
       const direccionFinal = refManual
         ? `${direccionBase} (${refManual})`
         : direccionBase;
 
-      const minTardanza = calcularMinutosTardanzaLocal(ahora, usuarioActivo.sedeOperativa, tipoMarcajeSeleccionado, enCampo);
-      const minExtras = calcularMinutosExtrasLocal(ahora, usuarioActivo.sedeOperativa, usuarioActivo.rol, tipoMarcajeSeleccionado);
+      const minTardanza = calcularMinutosTardanzaLocal(ahora, sedeOpDirecto, tipoMarcajeSeleccionado, enCampo);
+      const minExtras = calcularMinutosExtrasLocal(ahora, sedeOpDirecto, usuarioActivo.rol, tipoMarcajeSeleccionado);
       const idReg = "AS-" + ahora.getTime();
 
       const registroLocal = {
@@ -4288,6 +4293,7 @@
         localStorage.removeItem("crediban_sesion_activa_v11");
       } catch (e) {}
       usuarioActivo = null;
+      erroresClienteMonitor = [];
       document.getElementById("loginClaveInput").value = "";
       mostrarPantallaLogin();
     }
@@ -4390,6 +4396,11 @@
     }
 
     function mostrarAppPrincipal() {
+      if (!usuarioActivo) {
+        mostrarPantallaLogin();
+        return;
+      }
+      usuarioActivo.sedeOperativa = normalizarTextoSede(usuarioActivo.sedeOperativa || usuarioActivo.sede || SEDES_HABILITADAS[0] || "HUACHO");
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("mainAppContainer").classList.remove("hidden");
 
@@ -4434,7 +4445,7 @@
     function cambiarSedeOperativaGerente(nuevaSede) {
       if (!usuarioActivo) return;
       usuarioActivo.sedeOperativa = nuevaSede;
-      document.getElementById("headerUserSede").textContent = `GERENCIA (${nuevaSede})`;
+      document.getElementById("headerUserSede").textContent = esUsuarioGerente(usuarioActivo) ? `ALTA DIRECCIÓN (${nuevaSede})` : nuevaSede;
       try { localStorage.setItem("crediban_sesion_activa_v12", JSON.stringify(usuarioActivo)); } catch (e) {}
       actualizarTextoHorarioSede();
       actualizarBotonAccionSegunConfigFoto();
@@ -6204,7 +6215,7 @@
 
         if (esUsuarioAdministrador(usuarioActivo) || colaboradorEsDelegadoSede(usuarioActivo.nombre)) {
           if (u.rol === "GERENTE") return false;
-          const pasaSede = (uSede === normalizarTextoSede(usuarioActivo.sedeOperativa));
+          const pasaSede = (uSede === normalizarTextoSede(usuarioActivo?.sedeOperativa || usuarioActivo?.sede || "HUACHO"));
           return pasaSede && filtrarRolSupervisor(u.rol);
         }
 
@@ -6441,16 +6452,23 @@
           return;
         }
 
+        if (!usuarioActivo || !obtenerTokenSesion()) {
+          return;
+        }
+
         if (data && data.saludSistema) {
           aplicarSaludSistemaServidor(data.saludSistema, Date.now() - tInicio);
         }
         if (data && data.parametros) aplicarParametrosRecibidos(data.parametros);
         if (data && data.configGerencia) aplicarConfigGerenciaRecibida(data.configGerencia);
         if (data && Array.isArray(data.catalogoPublico)) aplicarCatalogoPublicoRecibido(data.catalogoPublico);
-        if (data && data.usuario) {
+        if (data && data.usuario && usuarioActivo) {
           const limpio = sanitizarUsuarioSinClave(data.usuario);
-          usuarioActivo = { ...limpio, sedeOperativa: usuarioActivo.sedeOperativa || limpio.sede };
-          actualizarVisibilidadPestanasPorRol();
+          if (limpio) {
+            const sedeOpPrev = usuarioActivo?.sedeOperativa || limpio.sede || SEDES_HABILITADAS[0] || "HUACHO";
+            usuarioActivo = { ...limpio, sedeOperativa: normalizarTextoSede(sedeOpPrev) };
+            actualizarVisibilidadPestanasPorRol();
+          }
         }
 
         const listaCruda = Array.isArray(data)
@@ -6532,7 +6550,7 @@
       const equipoFiltro = document.getElementById("filtroEquipoReporte")?.value || "TODOS";
       const obligacionFiltro = document.getElementById("filtroObligacionReporte")?.value || "OBLIGADOS";
       const colabFiltroClave = normalizarNombreClave(colabFiltro);
-      const sedeAdminNorm = normalizarTextoSede(usuarioActivo.sedeOperativa);
+      const sedeAdminNorm = normalizarTextoSede(usuarioActivo?.sedeOperativa || usuarioActivo?.sede || "HUACHO");
       const sedeGerenteNorm = normalizarTextoSede(sedeFiltroGerente);
 
       return registrosAsistenciaGlobal.filter(r => {
@@ -6798,7 +6816,7 @@
         if (esUsuarioConVistaGerencial(usuarioActivo)) {
           if (normalizarTextoSede(sedeFiltroGerente) !== "TODAS" && rSede !== normalizarTextoSede(sedeFiltroGerente)) return false;
         } else {
-          if (rSede !== normalizarTextoSede(usuarioActivo.sedeOperativa)) return false;
+          if (rSede !== normalizarTextoSede(usuarioActivo?.sedeOperativa || usuarioActivo?.sede || "HUACHO")) return false;
           if (rRol === "GERENTE") return false;
         }
         return registroCoincideConPeriodo(rFecha);
@@ -6808,7 +6826,7 @@
       const pctPuntualidad = entradas.length > 0 ? Math.round((puntuales / entradas.length) * 100) : 100;
       const alcanceSedeTxt = esUsuarioConVistaGerencial(usuarioActivo)
         ? (sedeFiltroGerente === "TODAS" ? "Todas las Sedes Habilitadas" : `Sede ${sedeFiltroGerente}`)
-        : `Sede ${usuarioActivo.sedeOperativa}`;
+        : `Sede ${usuarioActivo?.sedeOperativa || usuarioActivo?.sede || "HUACHO"}`;
       const colabElegido = document.getElementById("filtroTrabajadorReporte")?.value || "TODOS";
       const periodoTxt = obtenerDescripcionPeriodoActual();
 
@@ -8569,7 +8587,7 @@
 
         const alcanceSedeTxt = esUsuarioConVistaGerencial(usuarioActivo)
           ? (sedeFiltroGerente === "TODAS" ? "TODAS LAS AGENCIAS HABILITADAS" : `AGENCIA ${sedeFiltroGerente}`)
-          : `AGENCIA ${usuarioActivo.sedeOperativa}`;
+          : `AGENCIA ${usuarioActivo?.sedeOperativa || usuarioActivo?.sede || "HUACHO"}`;
         const colabElegido = document.getElementById("filtroTrabajadorReporte")?.value || "TODOS";
         const periodoTxt = obtenerDescripcionPeriodoActual();
         const tituloTipoPdf = modoDetallePdf === "RESUMEN"
@@ -9020,7 +9038,7 @@
 
       const incluirHorasExtras = Boolean(document.getElementById("chkPdfIncluirExtras")?.checked);
       const periodoTxt = obtenerDescripcionPeriodoActual();
-      const sedeTag = esUsuarioConVistaGerencial(usuarioActivo) ? sedeFiltroGerente : usuarioActivo.sedeOperativa;
+      const sedeTag = esUsuarioConVistaGerencial(usuarioActivo) ? sedeFiltroGerente : (usuarioActivo?.sedeOperativa || usuarioActivo?.sede || "HUACHO");
       const mapaTrabajadores = {};
 
       filtrados.forEach(r => {
