@@ -239,6 +239,48 @@
 
     /* Espejo natural cuando se usa la cámara frontal en vivo */
     .mirror-video { transform: scaleX(-1); }
+
+    /* === CÁPSULA FLOTANTE DERECHA DE SUPERVISIÓN (HOVER-PEEK PC + BOTÓN FLOTANTE MÓVIL) === */
+    #dockSupervisionFlotante {
+      position: fixed;
+      z-index: 45;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (min-width: 768px) {
+      #dockSupervisionFlotante {
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+      #dockSupervisionFlotante .dock-compact-pc { display: flex; }
+      #dockSupervisionFlotante .dock-compact-mobile { display: none; }
+      #dockSupervisionFlotante .dock-expanded-panel {
+        display: none;
+        width: 296px;
+        max-height: 86vh;
+        overflow-y: auto;
+        border-radius: 1.25rem 0 0 1.25rem;
+      }
+      #dockSupervisionFlotante.dock-abierto .dock-compact-pc { display: none; }
+      #dockSupervisionFlotante.dock-abierto .dock-expanded-panel { display: block; }
+    }
+    @media (max-width: 767px) {
+      #dockSupervisionFlotante {
+        right: 12px;
+        bottom: 16px;
+      }
+      #dockSupervisionFlotante .dock-compact-pc { display: none; }
+      #dockSupervisionFlotante .dock-compact-mobile { display: flex; }
+      #dockSupervisionFlotante .dock-expanded-panel {
+        display: none;
+        width: min(92vw, 316px);
+        max-height: 78vh;
+        overflow-y: auto;
+        border-radius: 1.25rem;
+      }
+      #dockSupervisionFlotante.dock-abierto .dock-compact-mobile { display: none; }
+      #dockSupervisionFlotante.dock-abierto .dock-expanded-panel { display: block; }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-24 select-none">
@@ -1081,6 +1123,26 @@
             <p id="subtituloMatrizReporte" class="text-[10px] font-semibold text-slate-600">Toca cualquier día de un colaborador para ver el detalle completo, GPS y fotos de evidencia.</p>
           </div>
           <span id="badgeRangoMatrizReporte" class="px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-[10px] font-black text-[#1B4332]">Semana actual</span>
+        </div>
+        <!-- BARRA RÁPIDA DE FECHAS PEGADA A LA MATRIZ (SIN SUBIR ARRIBA) -->
+        <div id="barraFechasRapidasMatriz" class="sticky top-0 z-20 px-3 py-2 bg-white/95 backdrop-blur border-b border-emerald-100 flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-[10px] font-black uppercase text-slate-400 mr-1 hidden sm:inline"><i class="fa-regular fa-calendar mr-1 text-[#59B447]"></i>Período:</span>
+            <button type="button" data-atajo-rapido="HOY" onclick="aplicarAtajoRapidoDesdeDock('HOY')" class="btn-atajo-matriz px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Hoy</button>
+            <button type="button" data-atajo-rapido="AYER" onclick="aplicarAtajoRapidoDesdeDock('AYER')" class="btn-atajo-matriz px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Ayer</button>
+            <button type="button" data-atajo-rapido="SEMANA_ACTUAL" onclick="aplicarAtajoRapidoDesdeDock('SEMANA_ACTUAL')" class="btn-atajo-matriz px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Esta Sem.</button>
+            <button type="button" data-atajo-rapido="SEMANA_PASADA" onclick="aplicarAtajoRapidoDesdeDock('SEMANA_PASADA')" class="btn-atajo-matriz px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Sem. Pasada</button>
+            <button type="button" data-atajo-rapido="MES_ACTUAL" onclick="aplicarAtajoRapidoDesdeDock('MES_ACTUAL')" class="btn-atajo-matriz px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Este Mes</button>
+            <button type="button" data-atajo-rapido="MES_ANTERIOR" onclick="aplicarAtajoRapidoDesdeDock('MES_ANTERIOR')" class="btn-atajo-matriz px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Mes Ant.</button>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="navegarPeriodoRapidoReporte(-1)" title="Período anterior" class="w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-[#1B4332] text-[10px] font-black flex items-center justify-center cursor-pointer transition">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" onclick="navegarPeriodoRapidoReporte(1)" title="Período siguiente" class="w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-[#1B4332] text-[10px] font-black flex items-center justify-center cursor-pointer transition">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -2948,7 +3010,16 @@
         sede = "TODAS";
       }
 
-      return { usuario: usuarioLogin, nombre: nombreMostrar, clave, rol, cargo: cargoRaw, sede, equipo, estado, celular, dni };
+      let foto = String(
+        raw.foto || raw.Foto || raw.FOTO || raw.fotoPerfil || raw.Foto_Perfil ||
+        raw.fotoUrl || raw.Foto_URL || raw.urlFoto || raw.imagen || raw.Imagen ||
+        raw.avatar || raw.Avatar || raw.photo || ""
+      ).trim();
+      if (!foto && raw && typeof raw === "object") {
+        const kFoto = Object.keys(raw).find(k => /foto|avatar|imagen|photo/i.test(k) && /^(https?:\/\/|data:image\/)/i.test(String(raw[k] || "").trim()));
+        if (kFoto) foto = String(raw[kFoto]).trim();
+      }
+      return { usuario: usuarioLogin, nombre: nombreMostrar, clave, rol, cargo: cargoRaw, sede, equipo, estado, celular, dni, foto };
     }
 
     function obtenerDniColaborador(nombreColaborador, dniRegistro = "") {
@@ -10176,5 +10247,569 @@
       </div>
     </div>
   </div>
+
+  <!-- BACKDROP MÓVIL PARA CÁPSULA FLOTANTE DE SUPERVISIÓN -->
+  <div id="dockSupervisionBackdrop" class="hidden fixed inset-0 z-[44] bg-slate-950/35 backdrop-blur-[1px] md:hidden" onclick="cerrarDockSupervision()"></div>
+
+  <!-- CÁPSULA FLOTANTE DE CONTEXTO Y FILTROS RÁPIDOS (SOLO EN SUPERVISIÓN) -->
+  <div id="dockSupervisionFlotante" class="hidden" onmouseenter="manejarHoverEntradaDock()" onmouseleave="manejarHoverSalidaDock()">
+    <!-- A. ESTADO COMPACTO PC (BORDE DERECHO ~68px) -->
+    <button type="button" id="dockBtnCompactPc" onclick="alternarDockSupervisionClick()" title="Acercar cursor o tocar para abrir filtros rápidos" class="dock-compact-pc flex-col items-center gap-1.5 w-[70px] py-2.5 px-1.5 rounded-l-2xl bg-[#0F291E] text-white border-2 border-r-0 border-emerald-400/60 cursor-pointer transition" style="box-shadow:-6px 10px 28px rgba(15,23,42,0.38);">
+      <div id="dockFotoCompactaPc" class="w-11 h-11 rounded-xl overflow-hidden bg-emerald-800/80 border border-emerald-400/40 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-users text-emerald-300 text-sm"></i>
+      </div>
+      <div class="w-full text-center leading-tight">
+        <p id="dockSedeCompactaPc" class="text-[9px] font-black uppercase tracking-tight text-emerald-300 truncate">TODAS</p>
+        <p id="dockFechaCompactaPc" class="text-[9px] font-bold text-white/90 truncate mt-0.5">Hoy</p>
+      </div>
+      <span class="text-[9px] text-emerald-300/80 flex items-center gap-0.5"><i class="fa-solid fa-chevron-left text-[8px]"></i></span>
+    </button>
+
+    <!-- B. ESTADO COMPACTO MÓVIL (BOTÓN FLOTANTE ABAJO A LA DERECHA) -->
+    <button type="button" id="dockBtnCompactMovil" onclick="abrirDockSupervision()" class="dock-compact-mobile items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-2xl bg-[#0F291E] text-white border-2 border-emerald-400/60 cursor-pointer active:scale-95 transition" style="box-shadow:0 14px 32px rgba(15,23,42,0.42);">
+      <div id="dockFotoCompactaMovil" class="w-9 h-9 rounded-xl overflow-hidden bg-emerald-800/80 border border-emerald-400/40 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-users text-emerald-300 text-xs"></i>
+      </div>
+      <div class="text-left leading-tight max-w-[125px]">
+        <p id="dockSedeCompactaMovil" class="text-[10px] font-black uppercase text-emerald-300 truncate">TODAS</p>
+        <p id="dockFechaCompactaMovil" class="text-[10px] font-bold text-white truncate">Hoy</p>
+      </div>
+      <i class="fa-solid fa-sliders text-emerald-300 text-xs ml-0.5"></i>
+    </button>
+
+    <!-- C. PANEL EXPANDIDO COMPLETO (HOVER EN PC / TOQUE EN MÓVIL) -->
+    <div id="dockPanelExpandidoCard" class="dock-expanded-panel bg-white border-2 border-[#1B4332] overflow-hidden" style="box-shadow:0 24px 56px -12px rgba(15,23,42,0.52), 0 0 0 4px rgba(255,255,255,0.8);">
+      <!-- Encabezado con Foto Cuadrada + Nombre + Mini KPI -->
+      <div id="dockHeaderExpandido" class="bg-gradient-to-r from-[#0F291E] to-[#1B4332] px-3.5 py-3 text-white">
+        <div class="flex items-start gap-2.5">
+          <div id="dockFotoExpandida" onclick="abrirFotoAsesorDockSiExiste()" class="w-14 h-14 rounded-xl overflow-hidden bg-emerald-800/80 border-2 border-emerald-400/50 flex items-center justify-center shrink-0 cursor-pointer" title="Ver evidencia fotográfica">
+            <i class="fa-solid fa-users text-emerald-300 text-lg"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span id="dockBadgeSedeExpandida" class="px-1.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/35 text-[9px] font-black uppercase text-emerald-200 truncate">TODAS</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" id="btnDockFijar" onclick="alternarFijarDockSupervision()" title="Fijar panel abierto" class="hidden md:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[9px] font-black text-emerald-100 cursor-pointer">
+                  <i class="fa-solid fa-thumbtack text-[9px]"></i> <span id="lblDockFijar">Fijar</span>
+                </button>
+                <button type="button" onclick="cerrarDockSupervision()" title="Contraer" class="w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs cursor-pointer">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+            <h4 id="dockNombreAsesorExpandido" class="text-xs font-black text-white truncate mt-1">Todos los colaboradores</h4>
+            <p id="dockSubtituloAsesorExpandido" class="text-[10px] font-semibold text-emerald-200/90 truncate">Vista general</p>
+          </div>
+        </div>
+        <!-- Mini KPI -->
+        <div class="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
+          <div class="rounded-lg bg-white/10 px-1.5 py-1">
+            <span class="block text-[8px] font-bold uppercase text-emerald-200">Puntualidad</span>
+            <span id="dockKpiPuntualidad" class="text-[11px] font-black text-white">100%</span>
+          </div>
+          <div class="rounded-lg bg-white/10 px-1.5 py-1">
+            <span class="block text-[8px] font-bold uppercase text-rose-200">Faltas Hoy</span>
+            <span id="dockKpiFaltas" class="text-[11px] font-black text-rose-200">0</span>
+          </div>
+          <div class="rounded-lg bg-white/10 px-1.5 py-1">
+            <span class="block text-[8px] font-bold uppercase text-amber-200">Tardanzas</span>
+            <span id="dockKpiTardanzas" class="text-[11px] font-black text-amber-200">0m</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cuerpo de Controles Rápidos -->
+      <div class="p-3 space-y-3 bg-slate-50/70">
+        <!-- Sede (solo Alta Dirección / Vista Gerencial) -->
+        <div id="dockBloqueSedes" class="hidden">
+          <p class="text-[9px] font-black uppercase text-slate-400 mb-1"><i class="fa-solid fa-building mr-1 text-[#59B447]"></i>Sede</p>
+          <div id="dockBotonesSedes" class="flex flex-wrap gap-1"></div>
+        </div>
+
+        <!-- Selector rápido de Asesor -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-[9px] font-black uppercase text-slate-400"><i class="fa-solid fa-user-check mr-1 text-[#59B447]"></i>Asesor / Personal</p>
+            <button type="button" id="btnDockVerTodos" onclick="seleccionarAsesorDesdeDock('TODOS')" class="hidden text-[9px] font-black text-[#1B4332] hover:underline cursor-pointer">× Ver todos</button>
+          </div>
+          <select id="dockSelectAsesor" onchange="seleccionarAsesorDesdeDock(this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] font-bold text-slate-700 focus:outline-none focus:border-[#59B447]"></select>
+        </div>
+
+        <!-- Fechas rápidas + Flechas -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-[9px] font-black uppercase text-slate-400"><i class="fa-regular fa-calendar-days mr-1 text-[#59B447]"></i>Período: <span id="dockEtiquetaPeriodo" class="text-[#1B4332]">Hoy</span></p>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="navegarPeriodoRapidoReporte(-1)" title="Anterior" class="w-6 h-6 rounded-md border border-slate-200 bg-white hover:bg-emerald-50 text-[#1B4332] text-[9px] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-chevron-left"></i></button>
+              <button type="button" onclick="navegarPeriodoRapidoReporte(1)" title="Siguiente" class="w-6 h-6 rounded-md border border-slate-200 bg-white hover:bg-emerald-50 text-[#1B4332] text-[9px] flex items-center justify-center cursor-pointer"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" data-atajo-rapido="HOY" onclick="aplicarAtajoRapidoDesdeDock('HOY')" class="btn-atajo-dock py-1.5 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Hoy</button>
+            <button type="button" data-atajo-rapido="AYER" onclick="aplicarAtajoRapidoDesdeDock('AYER')" class="btn-atajo-dock py-1.5 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Ayer</button>
+            <button type="button" data-atajo-rapido="SEMANA_ACTUAL" onclick="aplicarAtajoRapidoDesdeDock('SEMANA_ACTUAL')" class="btn-atajo-dock py-1.5 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Esta Sem.</button>
+            <button type="button" data-atajo-rapido="SEMANA_PASADA" onclick="aplicarAtajoRapidoDesdeDock('SEMANA_PASADA')" class="btn-atajo-dock py-1.5 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Sem. Pas.</button>
+            <button type="button" data-atajo-rapido="MES_ACTUAL" onclick="aplicarAtajoRapidoDesdeDock('MES_ACTUAL')" class="btn-atajo-dock py-1.5 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Este Mes</button>
+            <button type="button" data-atajo-rapido="MES_ANTERIOR" onclick="aplicarAtajoRapidoDesdeDock('MES_ANTERIOR')" class="btn-atajo-dock py-1.5 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 cursor-pointer transition">Mes Ant.</button>
+          </div>
+        </div>
+
+        <!-- Pie de Acciones -->
+        <div class="pt-2 border-t border-slate-200 flex items-center gap-1.5">
+          <button type="button" onclick="cargarAsistenciasDesdeServidor(true)" class="flex-1 py-1.5 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#1B4332] text-[10px] font-black cursor-pointer transition">
+            <i class="fa-solid fa-rotate mr-1"></i>Sincronizar
+          </button>
+          <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="flex-1 py-1.5 px-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-black cursor-pointer transition">
+            <i class="fa-solid fa-arrow-up mr-1"></i>Subir
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***************************************************************************
+     * 20. CÁPSULA FLOTANTE DERECHA + BARRA RÁPIDA DE FECHAS EN MATRIZ (UX)
+     ***************************************************************************/
+    let dockSupervisionFijado = false;
+    let dockFotoOriginalAsesorActual = "";
+    let dockNombreFotoAsesorActual = "";
+    let dockHoverCloseTimer = null;
+
+    function esVistaPcDock() {
+      return typeof window !== "undefined" && window.innerWidth >= 768;
+    }
+
+    function obtenerInicialesDock(nombre) {
+      const partes = String(nombre || "").trim().split(/\s+/).filter(Boolean);
+      if (partes.length === 0) return "CR";
+      if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+      return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+    }
+
+    function obtenerTemaSedeDock(sedeRaw) {
+      const s = normalizarTextoSede(sedeRaw || "TODAS");
+      const temas = {
+        TODAS:   { grad: "linear-gradient(135deg, #0F291E 0%, #1B4332 100%)", solid: "#1B4332", border: "#1B4332", ring: "#59B447", softText: "#A7F3D0" },
+        HUACHO:  { grad: "linear-gradient(135deg, #064E3B 0%, #047857 100%)", solid: "#047857", border: "#047857", ring: "#34D399", softText: "#A7F3D0" },
+        HUARAZ:  { grad: "linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%)", solid: "#1D4ED8", border: "#1D4ED8", ring: "#60A5FA", softText: "#BFDBFE" },
+        ICA:     { grad: "linear-gradient(135deg, #78350F 0%, #B45309 100%)", solid: "#B45309", border: "#B45309", ring: "#FBBF24", softText: "#FDE68A" },
+        HUANUCO: { grad: "linear-gradient(135deg, #4C1D95 0%, #6D28D9 100%)", solid: "#6D28D9", border: "#6D28D9", ring: "#A78BFA", softText: "#DDD6FE" }
+      };
+      return temas[s] || { grad: "linear-gradient(135deg, #134E4A 0%, #0F766E 100%)", solid: "#0F766E", border: "#0F766E", ring: "#2DD4BF", softText: "#99F6E4" };
+    }
+
+    function obtenerFotoMiniAsesorDock(nombreColab) {
+      if (!nombreColab || nombreColab === "TODOS") return { thumb: "", original: "", origen: "" };
+      // 1. Prioridad: foto oficial del Script Maestro de Usuarios (login)
+      const usuarios = Array.isArray(catalogoUsuarios) ? catalogoUsuarios : [];
+      const uMatch = usuarios.find(u =>
+        coincideIdentidadColaborador(u.nombre, nombreColab) ||
+        coincideIdentidadColaborador(u.usuario, nombreColab)
+      );
+      let fotoMaestro = (uMatch && uMatch.foto) ? String(uMatch.foto).trim() : "";
+      if (!fotoMaestro && usuarioActivo && (coincideIdentidadColaborador(usuarioActivo.nombre, nombreColab) || coincideIdentidadColaborador(usuarioActivo.usuario, nombreColab)) && usuarioActivo.foto) {
+        fotoMaestro = String(usuarioActivo.foto).trim();
+      }
+      if (fotoMaestro) {
+        const idDriveM = typeof extraerIdArchivoDrive === "function" ? extraerIdArchivoDrive(fotoMaestro) : "";
+        const thumbM = idDriveM ? `https://lh3.googleusercontent.com/d/${idDriveM}=w240` : fotoMaestro;
+        return { thumb: thumbM, original: fotoMaestro, origen: "PERFIL" };
+      }
+
+      // 2. Respaldo si el Maestro no tiene foto: último marcaje fotográfico
+      const lista = Array.isArray(registrosAsistenciaGlobal) ? registrosAsistenciaGlobal : [];
+      let mejor = null;
+      let mejorClave = "";
+      for (let i = 0; i < lista.length; i++) {
+        const r = lista[i];
+        if (!r || !coincideIdentidadColaborador(r.nombre, nombreColab)) continue;
+        const rawUrl = r.linkFotoOriginal || r.fotoUrl || "";
+        if (!rawUrl) continue;
+        const claveOrden = `${normalizarFechaIsoRegistro(r.fechaIso)} ${String(r.horaTexto || "")}`;
+        if (!mejor || claveOrden >= mejorClave) {
+          mejor = rawUrl;
+          mejorClave = claveOrden;
+        }
+      }
+      if (!mejor) return { thumb: "", original: "", origen: "" };
+      const idDrive = typeof extraerIdArchivoDrive === "function" ? extraerIdArchivoDrive(mejor) : "";
+      const thumb = idDrive ? `https://lh3.googleusercontent.com/d/${idDrive}=w240` : mejor;
+      return { thumb, original: mejor, origen: "MARCAJE" };
+    }
+
+    function renderizarCuadroFotoDock(contenedor, nombreColab, fotoThumb, cantidadTodos, tamTexto) {
+      if (!contenedor) return;
+      if (!nombreColab || nombreColab === "TODOS") {
+        contenedor.innerHTML = `<div class="flex flex-col items-center justify-center leading-none"><i class="fa-solid fa-users text-emerald-300 ${tamTexto === 'lg' ? 'text-base' : 'text-xs'}"></i><span class="text-[9px] font-black text-white mt-0.5">${Number(cantidadTodos) || 0}</span></div>`;
+        return;
+      }
+      const iniciales = escaparHtml(obtenerInicialesDock(nombreColab));
+      if (fotoThumb) {
+        contenedor.innerHTML = `<img src="${escaparHtml(fotoThumb)}" alt="${escaparHtml(nombreColab)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\'text-xs font-black text-emerald-200\'>${iniciales}</span>'" />`;
+      } else {
+        contenedor.innerHTML = `<span class="${tamTexto === 'lg' ? 'text-base' : 'text-xs'} font-black text-emerald-200">${iniciales}</span>`;
+      }
+    }
+
+    function detectarAtajoFechaActivoDock() {
+      const hoy = new Date();
+      const hoyIso = obtenerFechaLocalIso(hoy);
+      if (modoFechaReporte === "HOY") return "HOY";
+      if (modoFechaReporte === "DIA") {
+        const ayer = new Date(hoy); ayer.setDate(ayer.getDate() - 1);
+        const valDia = document.getElementById("filtroFechaExacta")?.value || "";
+        if (valDia === hoyIso) return "HOY";
+        if (valDia === obtenerFechaLocalIso(ayer)) return "AYER";
+        return "DIA";
+      }
+      if (modoFechaReporte === "SEMANA") {
+        const ref = document.getElementById("filtroFechaSemanaRef")?.value || hoyIso;
+        const rAct = obtenerRangoSemanaIso(hoyIso);
+        const dPas = new Date(hoy); dPas.setDate(dPas.getDate() - 7);
+        const rPas = obtenerRangoSemanaIso(obtenerFechaLocalIso(dPas));
+        const rRef = obtenerRangoSemanaIso(ref);
+        if (rRef.inicio === rAct.inicio) return "SEMANA_ACTUAL";
+        if (rRef.inicio === rPas.inicio) return "SEMANA_PASADA";
+        return "SEMANA";
+      }
+      if (modoFechaReporte === "MES") {
+        const valMes = document.getElementById("filtroMesAnio")?.value || hoyIso.slice(0, 7);
+        const mesAct = hoyIso.slice(0, 7);
+        const dAnt = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+        const mesAnt = obtenerFechaLocalIso(dAnt).slice(0, 7);
+        if (valMes === mesAct) return "MES_ACTUAL";
+        if (valMes === mesAnt) return "MES_ANTERIOR";
+        return "MES";
+      }
+      return "RANGO";
+    }
+
+    function obtenerEtiquetaCortaPeriodoDock(codigo) {
+      const mapa = {
+        HOY: "Hoy",
+        AYER: "Ayer",
+        SEMANA_ACTUAL: "Esta Sem.",
+        SEMANA_PASADA: "Sem. Pas.",
+        MES_ACTUAL: "Este Mes",
+        MES_ANTERIOR: "Mes Ant."
+      };
+      if (mapa[codigo]) return mapa[codigo];
+      if (modoFechaReporte === "DIA") {
+        const v = document.getElementById("filtroFechaExacta")?.value || "";
+        return v ? v.slice(5) : "Día";
+      }
+      if (modoFechaReporte === "SEMANA") return "Semana";
+      if (modoFechaReporte === "MES") {
+        const v = document.getElementById("filtroMesAnio")?.value || "";
+        return v || "Mes";
+      }
+      return "Rango";
+    }
+
+    function aplicarAtajoRapidoDesdeDock(atajo) {
+      if (atajo === "HOY") {
+        aplicarModoFecha("HOY");
+      } else {
+        aplicarAtajoFechaReporte(atajo);
+      }
+      actualizarDockSupervisionFlotante();
+    }
+
+    function navegarPeriodoRapidoReporte(delta) {
+      const paso = Number(delta) || 0;
+      if (!paso) return;
+      const hoyIso = obtenerFechaLocalIso();
+      if (modoFechaReporte === "HOY" || modoFechaReporte === "DIA") {
+        const baseIso = modoFechaReporte === "HOY"
+          ? hoyIso
+          : (document.getElementById("filtroFechaExacta")?.value || hoyIso);
+        const p = baseIso.split("-").map(Number);
+        const d = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+        d.setDate(d.getDate() + paso);
+        const nuevaIso = obtenerFechaLocalIso(d);
+        const inp = document.getElementById("filtroFechaExacta");
+        if (inp) inp.value = nuevaIso;
+        aplicarModoFecha(nuevaIso === hoyIso ? "HOY" : "DIA");
+      } else if (modoFechaReporte === "SEMANA") {
+        const refIso = document.getElementById("filtroFechaSemanaRef")?.value || hoyIso;
+        const p = refIso.split("-").map(Number);
+        const d = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+        d.setDate(d.getDate() + (paso * 7));
+        const nuevaIso = obtenerFechaLocalIso(d);
+        const inp = document.getElementById("filtroFechaSemanaRef");
+        const inpMes = document.getElementById("filtroMesSelectorSemanas");
+        if (inp) inp.value = nuevaIso;
+        if (inpMes) inpMes.value = nuevaIso.slice(0, 7);
+        aplicarModoFecha("SEMANA");
+      } else if (modoFechaReporte === "MES") {
+        const refYm = document.getElementById("filtroMesAnio")?.value || hoyIso.slice(0, 7);
+        const p = refYm.split("-").map(Number);
+        const d = new Date(p[0], (p[1] || 1) - 1 + paso, 1);
+        const nuevoYm = obtenerFechaLocalIso(d).slice(0, 7);
+        const inp = document.getElementById("filtroMesAnio");
+        if (inp) inp.value = nuevoYm;
+        aplicarModoFecha("MES");
+      } else {
+        aplicarAtajoFechaReporte(paso < 0 ? "SEMANA_PASADA" : "SEMANA_ACTUAL");
+      }
+      actualizarDockSupervisionFlotante();
+    }
+
+    function seleccionarAsesorDesdeDock(valor) {
+      const selPrincipal = document.getElementById("filtroTrabajadorReporte");
+      if (selPrincipal) {
+        selPrincipal.value = valor || "TODOS";
+        renderizarReportes();
+      }
+      actualizarDockSupervisionFlotante();
+    }
+
+    function seleccionarSedeDesdeDock(sede) {
+      if (!esUsuarioConVistaGerencial(usuarioActivo)) return;
+      sedeFiltroGerente = sede || "TODAS";
+      if (typeof construirBotonesSedesGerente === "function") construirBotonesSedesGerente();
+      if (typeof poblarFiltrosColaboradoresReporte === "function") poblarFiltrosColaboradoresReporte();
+      if (typeof renderizarReportes === "function") renderizarReportes();
+      actualizarDockSupervisionFlotante();
+    }
+
+    function abrirFotoAsesorDockSiExiste() {
+      if (!dockFotoOriginalAsesorActual) return;
+      if (typeof abrirVisorFotoEnApp === "function") {
+        abrirVisorFotoEnApp(dockFotoOriginalAsesorActual, `Última evidencia • ${dockNombreFotoAsesorActual}`);
+      }
+    }
+
+    function abrirDockSupervision() {
+      const dock = document.getElementById("dockSupervisionFlotante");
+      const bd = document.getElementById("dockSupervisionBackdrop");
+      if (dock) dock.classList.add("dock-abierto");
+      if (bd && !esVistaPcDock()) bd.classList.remove("hidden");
+    }
+
+    function cerrarDockSupervision() {
+      dockSupervisionFijado = false;
+      const dock = document.getElementById("dockSupervisionFlotante");
+      const bd = document.getElementById("dockSupervisionBackdrop");
+      if (dock) dock.classList.remove("dock-abierto");
+      if (bd) bd.classList.add("hidden");
+      actualizarBotonFijarDockUI();
+    }
+
+    function alternarDockSupervisionClick() {
+      const dock = document.getElementById("dockSupervisionFlotante");
+      if (!dock) return;
+      if (dock.classList.contains("dock-abierto")) cerrarDockSupervision();
+      else abrirDockSupervision();
+    }
+
+    function manejarHoverEntradaDock() {
+      if (!esVistaPcDock()) return;
+      clearTimeout(dockHoverCloseTimer);
+      abrirDockSupervision();
+    }
+
+    function manejarHoverSalidaDock() {
+      if (!esVistaPcDock() || dockSupervisionFijado) return;
+      clearTimeout(dockHoverCloseTimer);
+      dockHoverCloseTimer = setTimeout(() => {
+        const dock = document.getElementById("dockSupervisionFlotante");
+        if (dock && !dockSupervisionFijado) dock.classList.remove("dock-abierto");
+      }, 160);
+    }
+
+    function actualizarBotonFijarDockUI() {
+      const btn = document.getElementById("btnDockFijar");
+      const lbl = document.getElementById("lblDockFijar");
+      if (!btn || !lbl) return;
+      if (dockSupervisionFijado) {
+        btn.className = "hidden md:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#59B447] text-white text-[9px] font-black cursor-pointer";
+        lbl.textContent = "Fijado";
+      } else {
+        btn.className = "hidden md:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[9px] font-black text-emerald-100 cursor-pointer";
+        lbl.textContent = "Fijar";
+      }
+    }
+
+    function alternarFijarDockSupervision() {
+      dockSupervisionFijado = !dockSupervisionFijado;
+      if (dockSupervisionFijado) abrirDockSupervision();
+      actualizarBotonFijarDockUI();
+    }
+
+    function actualizarDockSupervisionFlotante() {
+      const dock = document.getElementById("dockSupervisionFlotante");
+      if (!dock) return;
+      const visible = Boolean(
+        usuarioActivo &&
+        pestanaActual === "REPORTE" &&
+        (esUsuarioConVistaGerencial(usuarioActivo) || esUsuarioAdministrador(usuarioActivo))
+      );
+      dock.classList.toggle("hidden", !visible);
+      if (!visible) {
+        cerrarDockSupervision();
+        return;
+      }
+
+      const sedeActiva = esUsuarioConVistaGerencial(usuarioActivo)
+        ? (sedeFiltroGerente || "TODAS")
+        : (usuarioActivo?.sedeOperativa || usuarioActivo?.sede || "HUACHO");
+      const sedeCorta = sedeActiva === "TODAS" ? "TODAS" : String(sedeActiva).slice(0, 7);
+      const temaSede = obtenerTemaSedeDock(sedeActiva);
+
+      // Aplicar color diferenciado por sede + contorno y sombra de alto contraste
+      const btnPc = document.getElementById("dockBtnCompactPc");
+      if (btnPc) {
+        btnPc.style.background = temaSede.grad;
+        btnPc.style.borderColor = temaSede.ring;
+        btnPc.style.boxShadow = `-8px 12px 30px rgba(15,23,42,0.44), 0 0 0 2px ${temaSede.ring}55`;
+      }
+      const btnMov = document.getElementById("dockBtnCompactMovil");
+      if (btnMov) {
+        btnMov.style.background = temaSede.grad;
+        btnMov.style.borderColor = temaSede.ring;
+        btnMov.style.boxShadow = `0 14px 32px rgba(15,23,42,0.46), 0 0 0 2px ${temaSede.ring}55`;
+      }
+      const panelCard = document.getElementById("dockPanelExpandidoCard");
+      if (panelCard) {
+        panelCard.style.borderColor = temaSede.border;
+        panelCard.style.boxShadow = `0 24px 58px -10px rgba(15,23,42,0.52), 0 0 0 2px ${temaSede.border}, 0 0 0 5px rgba(255,255,255,0.82)`;
+      }
+      const headerExp = document.getElementById("dockHeaderExpandido");
+      if (headerExp) {
+        headerExp.style.background = temaSede.grad;
+      }
+      const badgeSedeExp = document.getElementById("dockBadgeSedeExpandida");
+      if (badgeSedeExp) {
+        badgeSedeExp.style.borderColor = temaSede.ring;
+        badgeSedeExp.style.color = temaSede.softText;
+      }
+
+      const selPrincipal = document.getElementById("filtroTrabajadorReporte");
+      const colabElegido = selPrincipal?.value || "TODOS";
+      const permitidos = typeof obtenerPersonalPermitidoSupervision === "function" ? obtenerPersonalPermitidoSupervision() : [];
+
+      const codigoAtajo = detectarAtajoFechaActivoDock();
+      const etiquetaFechaCorta = obtenerEtiquetaCortaPeriodoDock(codigoAtajo);
+
+      // Resaltar chips activos tanto en la barra pegada a la Matriz como en el Dock con el color de la Sede
+      document.querySelectorAll("[data-atajo-rapido]").forEach(btn => {
+        const esActivo = btn.getAttribute("data-atajo-rapido") === codigoAtajo;
+        const esMatriz = btn.classList.contains("btn-atajo-matriz");
+        if (esActivo) {
+          btn.className = `${esMatriz ? 'btn-atajo-matriz px-2 py-1' : 'btn-atajo-dock py-1.5'} rounded-lg text-[10px] font-black border text-white cursor-pointer transition`;
+          btn.style.backgroundColor = temaSede.solid;
+          btn.style.borderColor = temaSede.border;
+        } else {
+          btn.className = `${esMatriz ? 'btn-atajo-matriz px-2 py-1' : 'btn-atajo-dock py-1.5'} rounded-lg text-[10px] font-extrabold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer transition`;
+          btn.style.backgroundColor = "";
+          btn.style.borderColor = "";
+        }
+      });
+
+      // Foto cuadrada del asesor o ícono de equipo
+      const fotoObj = obtenerFotoMiniAsesorDock(colabElegido);
+      dockFotoOriginalAsesorActual = fotoObj.original;
+      dockNombreFotoAsesorActual = colabElegido !== "TODOS" ? colabElegido : "";
+
+      renderizarCuadroFotoDock(document.getElementById("dockFotoCompactaPc"), colabElegido, fotoObj.thumb, permitidos.length, "sm");
+      renderizarCuadroFotoDock(document.getElementById("dockFotoCompactaMovil"), colabElegido, fotoObj.thumb, permitidos.length, "sm");
+      renderizarCuadroFotoDock(document.getElementById("dockFotoExpandida"), colabElegido, fotoObj.thumb, permitidos.length, "lg");
+
+      // Textos compactos y expandidos
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt("dockSedeCompactaPc", sedeCorta);
+      setTxt("dockFechaCompactaPc", etiquetaFechaCorta);
+      setTxt("dockSedeCompactaMovil", colabElegido !== "TODOS" ? colabElegido.split(" ")[0] : sedeCorta);
+      setTxt("dockFechaCompactaMovil", `${sedeCorta} • ${etiquetaFechaCorta}`);
+      setTxt("dockBadgeSedeExpandida", sedeActiva === "TODAS" ? "TODAS LAS SEDES" : `SEDE ${sedeActiva}`);
+      setTxt("dockEtiquetaPeriodo", etiquetaFechaCorta);
+
+      if (colabElegido !== "TODOS") {
+        const uInfo = permitidos.find(u => coincideIdentidadColaborador(u.nombre, colabElegido));
+        setTxt("dockNombreAsesorExpandido", colabElegido);
+        setTxt("dockSubtituloAsesorExpandido", uInfo ? `${uInfo.rol === "CAJERO" ? "CAJA" : uInfo.rol} • ${uInfo.sede}` : "Colaborador filtrado");
+      } else {
+        setTxt("dockNombreAsesorExpandido", `Todos (${permitidos.length} colaboradores)`);
+        setTxt("dockSubtituloAsesorExpandido", typeof obtenerDescripcionPeriodoActual === "function" ? obtenerDescripcionPeriodoActual() : etiquetaFechaCorta);
+      }
+
+      // Sincronizar Mini KPI desde los KPI actuales de Supervisión
+      const kpiEnt = Number(document.getElementById("kpiTotalRegistros")?.textContent || 0);
+      const kpiPunt = Number(document.getElementById("kpiPuntuales")?.textContent || 0);
+      const kpiFalt = document.getElementById("kpiFaltasHoy")?.textContent || "0";
+      const kpiTard = document.getElementById("kpiTardanzas")?.textContent || "0m";
+      const filtradosAct = typeof obtenerRegistrosFiltrados === "function" ? obtenerRegistrosFiltrados() : [];
+      const entAct = filtradosAct.filter(r => r.tipo === "ENTRADA");
+      const pctPunt = entAct.length > 0 ? Math.round((kpiPunt / entAct.length) * 100) : (kpiEnt > 0 ? 100 : 100);
+      setTxt("dockKpiPuntualidad", `${pctPunt}%`);
+      setTxt("dockKpiFaltas", String(kpiFalt));
+      setTxt("dockKpiTardanzas", String(kpiTard));
+
+      // Sincronizar selector de Asesor en Dock
+      const selDock = document.getElementById("dockSelectAsesor");
+      if (selDock && selPrincipal) {
+        selDock.innerHTML = selPrincipal.innerHTML;
+        selDock.value = colabElegido;
+      }
+      const btnVerTodos = document.getElementById("btnDockVerTodos");
+      if (btnVerTodos) btnVerTodos.classList.toggle("hidden", colabElegido === "TODOS");
+
+      // Botones de Sede en Dock (solo Alta Dirección / Vista Gerencial)
+      const bloqueSedes = document.getElementById("dockBloqueSedes");
+      const contSedes = document.getElementById("dockBotonesSedes");
+      if (bloqueSedes && contSedes) {
+        const puedeCambiarSede = esUsuarioConVistaGerencial(usuarioActivo);
+        bloqueSedes.classList.toggle("hidden", !puedeCambiarSede);
+        if (puedeCambiarSede) {
+          const opciones = ["TODAS", ...(SEDES_HABILITADAS || [])];
+          contSedes.innerHTML = opciones.map(s => {
+            const act = normalizarTextoSede(sedeActiva) === normalizarTextoSede(s);
+            const tBtn = obtenerTemaSedeDock(s);
+            if (act) {
+              return `<button type="button" onclick="seleccionarSedeDesdeDock('${escaparHtml(s)}')" style="background:${tBtn.solid};border-color:${tBtn.border};" class="px-2 py-1 rounded-lg text-[9px] font-black text-white border shadow-sm cursor-pointer">${escaparHtml(s)}</button>`;
+            }
+            return `<button type="button" onclick="seleccionarSedeDesdeDock('${escaparHtml(s)}')" class="px-2 py-1 rounded-lg text-[9px] font-extrabold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer"><span class="inline-block w-1.5 h-1.5 rounded-full mr-1" style="background:${tBtn.solid};"></span>${escaparHtml(s)}</button>`;
+          }).join("");
+        }
+      }
+    }
+
+    // Enlazar automáticamente sin tocar el núcleo GPS ni funciones internas críticas
+    (function enlazarDockSupervisionAutomaticamente() {
+      if (typeof renderizarReportes === "function" && !window._renderizarReportesEnvueltoDock) {
+        const origRender = renderizarReportes;
+        renderizarReportes = function() {
+          const r = origRender.apply(this, arguments);
+          try { actualizarDockSupervisionFlotante(); } catch (e) {}
+          return r;
+        };
+        window._renderizarReportesEnvueltoDock = true;
+      }
+      if (typeof cambiarPestana === "function" && !window._cambiarPestanaEnvueltoDock) {
+        const origTab = cambiarPestana;
+        cambiarPestana = function() {
+          const r = origTab.apply(this, arguments);
+          try { actualizarDockSupervisionFlotante(); } catch (e) {}
+          return r;
+        };
+        window._cambiarPestanaEnvueltoDock = true;
+      }
+      if (typeof mostrarPantallaLogin === "function" && !window._mostrarLoginEnvueltoDock) {
+        const origLogin = mostrarPantallaLogin;
+        mostrarPantallaLogin = function() {
+          const r = origLogin.apply(this, arguments);
+          try {
+            const dock = document.getElementById("dockSupervisionFlotante");
+            if (dock) dock.classList.add("hidden");
+            cerrarDockSupervision();
+          } catch (e) {}
+          return r;
+        };
+        window._mostrarLoginEnvueltoDock = true;
+      }
+    })();
+  </script>
 </body>
 </html>
